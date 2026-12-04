@@ -1167,6 +1167,21 @@ day/night) and fun (airplane, ring race). Tagline: „Го добивме 091 С
    Not checked: the F-15, firefighting and the race in play, the walking cards, switching memory, the Skopje pixel check
    (no shared code changed).
 
+70. **093 Велес** (2026-12-04, on `develop`, not released; 28th in the build order):
+   Велес (docs/TOWNS_TODO.md, 15): the box 41.62–42.00 N, 21.42–22.062 E, 20 m cells, 135–2297 m; Батинци's map and the
+   strip west of it (41.875–41.955 N, w of 21.545), Скопје's and Матка's (41.955–42.00 N, w of 21.525) and Свети Николе's
+   (41.80–42.00 N, e of 21.75) `cut`; edge to edge with Стоби (s), Брод and Матка (w), Батинци and Скопје (n), Свети
+   Николе and Штип (e) and the planned Куманово (n). Raw OSM from macedonia.osm.pbf (`pbf2overpass.py`); after the cut
+   9,876 OSM buildings and 6,085 roads, Overture adds 35,225 Microsoft outlines: 45,101 buildings, 10.4 MB. A `mid` zone
+   round the centre (8 storeys at most). Езеро Младост (0.64 km²) is the refill; Езеро Лисиче labelled. OSM's Ѓаволски
+   Ѕид (an attraction way) is not in the download: not labelled. The airport has no OSM node in the download: labelled
+   at its runway by hand. `treeLine` 1600 (~1735 m) for Јакупица; vineyards (`vineShare` 0.2). Views of the Вардар, Езеро
+   Младост, Чашка and the airport; 17 race rings; four walking cards (src/i18n-towns28.ts). `POPULATION`: OSM's town
+   figure (43,716). Badge 093 (the plan). Favicon: houses on both slopes, the clock tower, the Вардар.
+   Checked: typecheck, build, the map in the browser (no console errors; a view rendered with frames stepped by hand).
+   Not checked: the F-15, firefighting and the race in play, the walking cards, switching memory, the Skopje pixel check
+   (no shared code changed).
+
 ## Country view (Nov 2026)
 
 - **What:** Macedonia, first in the city menu (a tile as tall as four cities, `.country-tile`), shows the whole country with every map's zone (`src/zones.ts`,
@@ -1460,6 +1475,7 @@ All saved settings are `localStorage` keys starting with `skopje.`, read once at
 | Best race time in Стоби | `skopje.bestRace.stobi` | none |
 | Best race time in Кичево | `skopje.bestRace.kicevo` | none |
 | Best race time in Мариово | `skopje.bestRace.mariovo` | none |
+| Best race time in Велес | `skopje.bestRace.veles` | none |
 
 The camera is not in storage: it is in the address bar (`#@lat,lon,distance,tilt°,heading°` or
 a view name), so a reload or a shared link restores it; without a hash the map opens on Плоштад.

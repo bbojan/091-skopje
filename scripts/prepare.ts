@@ -691,6 +691,31 @@ const PREP: Record<CityName, CityPrep> = {
     maxLevels: 8,
     buildingTags: {},
   },
+  veles: {
+    old: null,
+    square: [41.71615, 21.78342], // the centre of Велес by the monument to the Гемиџии
+    landmarks: {},
+    models: {},
+    placeNames: {},
+    placeIds: {
+      vlpantelejmon: 669910506, vlkosturnica: 150596710, vlmarkovi: 1303719327, vlgemidzii: 704079412,
+      vltaurezium: 1521621170, vllisice: 293419631,
+    },
+    placeNodes: {
+      veles: 324836987, vlclock: 2026930302, vlcaska: 414722745, vlkatlanovo: 690154623, vlpetrovec: 445994362,
+      vllozovo: 444794959, vllisec: 5812784175, vlkale: 26862541, vlnezilovo: 1491210603,
+    },
+    nodeLL: {
+      324836987: [41.71887, 21.77057], 2026930302: [41.71408, 21.78405], 414722745: [41.64723, 21.69130], // Велес, the clock tower, Чашка
+      690154623: [41.89211, 21.68087], 445994362: [41.93863, 21.61605], 444794959: [41.78366, 21.90618], // Катланово, Петровец, Лозово
+      5812784175: [41.75412, 21.52685], 26862541: [41.66361, 21.50528], 1491210603: [41.64995, 21.45387], // Лисец (1935 m), Кале (2112 m), Нежилово
+    },
+    tall: [],
+    mid: [[41.712, 41.724, 21.770, 21.790]], // the town centre's blocks of flats
+    squareBonus: false,
+    maxLevels: 8,
+    buildingTags: {},
+  },
   mariovo: {
     old: null,
     square: [41.18155, 21.82458], // the middle of Витолиште (a village: OSM has no square)

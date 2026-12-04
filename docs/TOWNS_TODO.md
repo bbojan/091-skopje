@@ -9,7 +9,7 @@ and 043 Демир Капија (developer Ристе Самарџиев). **Bui
 `city-valandovo`, developer Филип Калковалиев), 033 Виница (2026-11-28, branch `claude/city-vinica-3fcf8e`),
 042 Кораб (2026-11-28, branch `claude/city-korab-3dbf80`; badge and name unconfirmed), 032 Пробиштип (2026-11-28, branch
 `claude/city-probistip-e002cd`), 034 Гевгелија, Богданци (2026-11-28, branch `claude/city-gevgelija-bbf1a8`), 031 Крива Паланка
-(2026-11-28, branch `claude/city-krivapalanka-10d12c`), 032 Свети Николе (2026-12-04, on `develop`), 046 Славна Дебарца (2026-12-04, on `develop`), 033 Делчево (2026-12-04, on `develop`), 047 Демир Хисар (2026-12-04, on `develop`), 032 Радовиш (2026-12-04, on `develop`), 047 Новаци (2026-12-04, on `develop`), 02 Скопска Црна Гора (2026-12-04, on `develop`), 034 Ново Село (2026-12-04, on `develop`), 043 Стоби (2026-12-04, on `develop`), 095 Кичево (2026-12-04, on `develop`), 048 Мариово (2026-12-04, on `develop`).
+(2026-11-28, branch `claude/city-krivapalanka-10d12c`), 032 Свети Николе (2026-12-04, on `develop`), 046 Славна Дебарца (2026-12-04, on `develop`), 033 Делчево (2026-12-04, on `develop`), 047 Демир Хисар (2026-12-04, on `develop`), 032 Радовиш (2026-12-04, on `develop`), 047 Новаци (2026-12-04, on `develop`), 02 Скопска Црна Гора (2026-12-04, on `develop`), 034 Ново Село (2026-12-04, on `develop`), 043 Стоби (2026-12-04, on `develop`), 095 Кичево (2026-12-04, on `develop`), 048 Мариово (2026-12-04, on `develop`), 093 Велес (2026-12-04, on `develop`).
 Details in the first table below.
 
 ![Map extents: done (solid, ✓) and to do (dashed)](towns-map.png)
@@ -25,13 +25,13 @@ opens through the dev server. With `npm run dev` running:
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --window-size=1640,1330 --virtual-time-budget=8000 --screenshot=docs/towns-map.png http://localhost:5173/scripts/towns-map.html
 ```
 
-**To do: 20 new maps, 2 of them left** (Кочани, Меџитлија, Кратово, Штип, Струмица, Неготино, Демир Капија, Голо Брдо, Валандово, Виница, Кораб, Пробиштип, Гевгелија and Крива Паланка, Свети Николе, Славна Дебарца, Делчево, Демир Хисар, Радовиш, Новаци, Скопска Црна Гора, Ново Село, Стоби, Кичево, Мариово built since; 41 maps finished on 2026-12-04), all edge to edge, no overlaps, the whole country covered. Largest first (km², official
+**To do: 20 new maps, 1 of them left** (Кочани, Меџитлија, Кратово, Штип, Струмица, Неготино, Демир Капија, Голо Брдо, Валандово, Виница, Кораб, Пробиштип, Гевгелија and Крива Паланка, Свети Николе, Славна Дебарца, Делчево, Демир Хисар, Радовиш, Новаци, Скопска Црна Гора, Ново Село, Стоби, Кичево, Мариово, Велес built since; 42 maps finished on 2026-12-04), all edge to edge, no overlaps, the whole country covered. Largest first (km², official
 towns on it):
 
 | Map | ~km² | Towns | | Map | ~km² | Towns |
 |---|---|---|---|---|---|---|
 | Куманово | 1620 | Куманово | | ~~Струмица~~ built | 690 | Струмица |
-| Велес | 1540 | Велес | | ~~Славна Дебарца~~ built | 630 | — |
+| ~~Велес~~ built | 1540 | Велес | | ~~Славна Дебарца~~ built | 630 | — |
 | ~~Мариово*~~ built | 1460 | — | | ~~Свети Николе~~ built | 580 | Свети Николе |
 | ~~Кичево~~ built | 1160 | Кичево | | ~~Крива Паланка~~ built | 570 | Крива Паланка |
 | ~~Стоби*~~ built | 1150 | — | | ~~Гевгелија~~ built | 510 | Гевгелија, Богданци |
@@ -111,7 +111,7 @@ its own.
 | Берово, Пехчево ✓ | 0903 | 033 | 033 | as now; shares 033 |
 | Виница ✓ | 0903 | 033 | 033 | shares 033; built 2026-11-28 |
 | Делчево ✓ | 0903 | 033 | 033 | shares 033; built 2026-12-04 |
-| Велес | **093** | 043 | **093** | |
+| Велес ✓ | **093** | 043 | **093** |; built 2026-12-04 |
 | Кавадарци ✓ | 093 | 043 | 043 | as now; shares 043 |
 | Демир Капија ✓ | 093 / 095 | 043 | 043 | shares 043; not on the old list; built 2026-11-24 |
 | Стоби | 093 | 043 | 043 | shares 043 |
@@ -189,10 +189,10 @@ bigger than its area suggests (dense villages: Тетово is 1100 km² and 16 
 | 25 | ~~Стоби*~~ built (2026-12-04, on `develop`) | 1150 | — | 25 |
 | 26 | ~~Кичево~~ built (2026-12-04, on `develop`) | 1160 | Кичево | 10 |
 | 27 | ~~Мариово*~~ built (2026-12-04, on `develop`) | 1460 | — | 16 |
-| 28 | Велес | 1540 | Велес | 15 |
+| 28 | ~~Велес~~ built (2026-12-04, on `develop`) | 1540 | Велес | 15 |
 | 29 | Куманово | 1620 | Куманово | 6 |
 
-\* working names. Next to build: the first row not struck through (Велес, 2026-12-04). The country view's
+\* working names. Next to build: the first row not struck through (Куманово, 2026-12-04). The country view's
 „Наскоро“ list (click the Македонија card) shows the planned maps in this order, sorted by the area of their zones in
 `src/zones.ts`.
 
@@ -202,7 +202,7 @@ Geofabrik extracts with `pbf2overpass.py` on the zone's box; ids `svetinikole`, 
 `data/greece.osm.pbf`, and the z15 terrain tiles of every zone in `data/terrarium`. A worker uses the raw file when its
 bbox and cuts match the zone, otherwise rebuilds it (NOTES.md item 58).
 
-## Finished (41 maps: 23 on the site, 18 on `develop` not released yet)
+## Finished (42 maps: 23 on the site, 19 on `develop` not released yet)
 
 | Map | Also on it | `?city=` | bbox (s, w, n, e) |
 |---|---|---|---|
@@ -240,6 +240,7 @@ bbox and cuts match the zone, otherwise rebuilds it (NOTES.md item 58).
 | 043 Стоби (not released yet) | Градско and Стоби's ruins at the Црна's mouth, Росоман and northern Тиквеш, the Вардар, Присадски and Никодински манастир, Небрегово (Блаже Конески's house), Азот to Ќавено | `stobi` | 41.41, 21.42, 41.62, 22.062 (Кавадарци's corner cut) |
 | 095 Кичево (not released yet) | Китино Кале and the clock tower, Пречиста monastery, Другово, Зајас, Србица, Осломејско Езеро, the Треска's upper valley, Сува Гора to Добра Вода, Брезово, Житоше | `kicevo` | 41.33, 20.815, 41.725, 21.31 (an outline: Брод's, Крушево's and Славна Дебарца's maps cut) |
 | 048 Мариово (not released yet) | Витолиште, Манастир, Старавина, Скочивир and the other villages, the Црна's gorge, Мариово's monasteries, Маркови Кули above Крушевица, Ниџе to Кајмакчалан | `mariovo` | 40.85, 21.63, 41.41, 22.062 (an outline: Кавадарци's map cut, the s edge stepping along the Greek border) |
+| 093 Велес (not released yet) | the Вардар through the town, Св. Пантелејмон, the clock tower, Езеро Младост, Чашка and Езеро Лисиче under Јакупица, Маркови Кули, Катланово, Петровец and Скопје's airport, Лозово | `veles` | 41.62, 21.42, 42.00, 22.062 (an outline: Батинци's, Скопје's, Матка's and Свети Николе's maps cut) |
 
 ## Planned maps
 
@@ -447,7 +448,7 @@ bbox and cuts match the zone, otherwise rebuilds it (NOTES.md item 58).
   outline.
 - **Landmarks:** Смолари and Колешино waterfalls, the Струмица river to the border, Беласица's beech forests.
 
-### 15. Велес
+### 15. 093 Велес ✓ built (2026-12-04, on `develop`, not released)
 
 - **On it:** Велес, Чашка, Младост lake, the Вардар through Велес and the Тополка; north of it Петровец, Катланово
   and Скопје's airport (from the first Куманово map).

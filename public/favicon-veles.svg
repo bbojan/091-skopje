@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Велес: houses stacked on the slopes either side of the Вардар, the clock tower in the middle -->
+  <rect x="3" y="3" width="94" height="94" rx="14" fill="#f4ede0" stroke="#7a1f1a" stroke-width="6"/>
+  <path d="M8 34 L40 72 L8 72 Z M92 30 L60 72 L92 72 Z" fill="#1f2a44"/>
+  <g fill="#f4ede0"><rect x="14" y="50" width="6" height="5"/><rect x="22" y="60" width="6" height="5"/><rect x="78" y="48" width="6" height="5"/><rect x="70" y="58" width="6" height="5"/></g>
+  <g fill="#7a1f1a"><rect x="46" y="36" width="8" height="36"/><path d="M44 37 L50 26 L56 37 Z"/></g>
+  <path d="M10 82 Q30 76 50 82 T90 82" fill="none" stroke="#1f2a44" stroke-width="4" stroke-linecap="round"/>
+</svg>

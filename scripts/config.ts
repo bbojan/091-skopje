@@ -536,6 +536,17 @@ export const CITIES = {
     ],
     terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
   },
+  veles: {
+    bbox: { s: 41.62, w: 21.42, n: 42.00, e: 22.062 },
+    tiles: [10, 6] as [number, number],
+    files: { raw: 'data/veles_raw.json', scene: 'public/veles.json', terrainBin: 'public/veles-terrain.bin', terrainJson: 'public/veles-terrain.json', overture: 'data/veles_overture.json' },
+    cut: [
+      { s: 41.875, w: 21.42, n: 41.955, e: 21.545 }, // Батинци's map and the strip west of it
+      { s: 41.955, w: 21.42, n: 42.00, e: 21.525 }, // Скопје's and Матка's maps
+      { s: 41.80, w: 21.75, n: 42.00, e: 22.062 }, // Свети Николе's map
+    ],
+    terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
+  },
 } satisfies Record<string, { bbox: Box; tiles: [number, number]; files: CityFiles; terrain: TerrainSpec; cut?: Box[] }>;
 
 export type CityName = keyof typeof CITIES;
