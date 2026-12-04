@@ -5,7 +5,7 @@ import type { Key } from './i18n.ts';
 import type { Vec3 } from './types.ts';
 import type { TreeThin } from './city.ts';
 
-export const CITY_IDS = ['skopje', 'kavadarci', 'rostuse', 'ohrid', 'bitola', 'krusevo', 'prilep', 'dojran', 'berovo', 'tetovo', 'resen', 'brod', 'kamenica', 'kocani', 'medzitlija', 'golobrdo', 'kratovo', 'negotino', 'stip', 'strumica', 'vevcani', 'batinci', 'matka', 'demirkapija', 'valandovo', 'vinica', 'korab', 'probistip', 'gevgelija', 'krivapalanka', 'svetinikole'] as const;
+export const CITY_IDS = ['skopje', 'kavadarci', 'rostuse', 'ohrid', 'bitola', 'krusevo', 'prilep', 'dojran', 'berovo', 'tetovo', 'resen', 'brod', 'kamenica', 'kocani', 'medzitlija', 'golobrdo', 'kratovo', 'negotino', 'stip', 'strumica', 'vevcani', 'batinci', 'matka', 'demirkapija', 'valandovo', 'vinica', 'korab', 'probistip', 'gevgelija', 'krivapalanka', 'svetinikole', 'debarca'] as const;
 export type CityId = (typeof CITY_IDS)[number];
 
 /** People living on each map, for the order of the city menu (largest first): the towns in the map's name, 2021 census
@@ -16,7 +16,7 @@ export const POPULATION: Record<CityId, number> = {
   skopje: 526502, tetovo: 63176 + 32814, bitola: 69287, prilep: 63308, ohrid: 38818 + 15009, stip: 42000, strumica: 33825,
   kavadarci: 32038, kocani: 24632, gevgelija: 15156 + 5244, golobrdo: 14710, krivapalanka: 13481, svetinikole: 13220, rostuse: 11735 + 872 + 212,
   negotino: 12488, probistip: 9760, vinica: 8584, berovo: 5850 + 2471, resen: 7904, batinci: 7267, kratovo: 5401,
-  kamenica: 4368, krusevo: 4104, valandovo: 3671, brod: 3643, demirkapija: 2643, vevcani: 2343, dojran: 997 + 413,
+  kamenica: 4368, krusevo: 4104, valandovo: 3671, brod: 3643, demirkapija: 2643, vevcani: 2343, debarca: 4410, dojran: 997 + 413,
   medzitlija: 155, korab: 0, matka: 0,
 };
 /** The city menu's order (the owner's rule, 2026-11-28): these first, in this order; then the rest by POPULATION,
@@ -1483,6 +1483,86 @@ export const CITIES: Record<CityId, CitySpec> = {
     refillLabel: 'fire.refill.probistip',
     bestRaceKey: 'skopje.bestRace.probistip',
     banners: { fire: 'Пробиштип е спасен!', roll: 'Поздрав од Пробиштип!' },
+  },
+  debarca: {
+    id: 'debarca', name: 'Славна Дебарца', code: '046', icon: './favicon-debarca.svg',
+    files: { scene: './debarca.json', terrainBin: './debarca-terrain.bin', terrainJson: './debarca-terrain.json' },
+    sceneBytes: 1.92e6,
+    views: {
+      center: { place: 'belcista', ll: [41.30279, 20.83127], d: 650, polar: 0.82, az: 0.3 },
+      dbblato: { place: 'dbblato', ll: [41.31220, 20.82374], d: 900, polar: 0.95, az: 0.6 }, // Белчишко Блато beside Белчишта
+      dbslatino: { ll: [41.35297, 20.84757], d: 1200, polar: 1.0, az: 0.3 }, // Слатинско Езеро under Пресека
+      dbsmilevo: { place: 'dbsmilevo', ll: [41.15467, 21.11004], d: 700, polar: 0.9, az: -0.4 }, // Смилево in the hills of the south-east
+      dbvalley: { ll: [41.22000, 20.88000], d: 4500, polar: 1.05, az: 0.2 }, // the valley of the Сатеска from the south toward Белчишта
+      overview: { ll: [41.24500, 20.96750], d: 26000, polar: 0.72, az: 0 }, // 26 km: the controls' limit
+    },
+    districts: [
+      ['Белчишта', 41.30279, 20.83127], ['Издеглавје', 41.33655, 20.82632, 30], ['Слатино', 41.34863, 20.86606, 30],
+      ['Слатински Чифлик', 41.33620, 20.85026, 30], ['Оздолени', 41.33183, 20.85479, 30], ['Сошани', 41.32028, 20.87138, 30],
+      ['Велмеј', 41.29860, 20.90198, 30], ['Злести', 41.28204, 20.83022, 30], ['Лешани', 41.27701, 20.86121, 30],
+      ['Брежани', 41.27164, 20.96132, 30], ['Сирула', 41.23470, 20.84504, 30], ['Куратица', 41.24277, 20.89156, 30],
+      ['Расино', 41.20475, 20.85925, 30], ['Речица', 41.21327, 20.94066, 30], ['Свиништа', 41.20261, 20.94383, 30],
+      ['Плаќе', 41.21901, 20.97293, 30], ['Завој', 41.19067, 20.90753, 30], ['Опеница', 41.18285, 20.86874, 30],
+      ['Косел', 41.17365, 20.83428, 30], ['Скребатно', 41.15337, 20.89196, 30], ['Долно Крушје', 41.15870, 20.98194, 30],
+      ['Лева Река', 41.15869, 21.00641, 30], ['Кривени', 41.14005, 21.02384, 30], ['Избишта', 41.13124, 21.00473, 30],
+      ['Смилево', 41.15467, 21.11004, 30], ['Боиште', 41.19583, 21.10219, 30], ['Церово', 41.21613, 21.09173, 30],
+      ['Вирово', 41.23303, 21.09048, 30], ['Мренога', 41.25606, 21.10782, 30], ['Слоештица', 41.26620, 21.07731, 30],
+      ['Базерник', 41.28187, 21.04801, 30], ['Мало Илино', 41.29885, 21.03768, 30], ['Големо Илино', 41.31318, 21.00098, 30],
+      ['Бабино', 41.29961, 21.08008, 30], ['Жван', 41.28644, 21.11906, 30], ['Доленци', 41.31513, 21.09791, 30],
+      ['Железнец', 41.32620, 21.06295, 30], ['Велмевци', 41.34634, 21.01031, 30], ['Прострање', 41.35757, 20.99437, 30],
+      ['Дебарца', 41.26000, 20.86000, 150],
+    ],
+    labels: [
+      ['Белчишко Блато', 41.31220, 20.82374, 6, 'dbblato'],
+      ['Слатинско Езеро', 41.35297, 20.84757, 6, 'dbslatino'],
+      ['Споменик „Илинденски херои“', 41.15127, 20.98782, 10, 'dbmonument'],
+      ['Сталев Камен', 41.22743, 21.03311, 40, 'dbstalev'],
+      ['Лиска', 41.32400, 20.95469, 40, 'dbliska'],
+      ['Магарево', 41.35408, 20.93466, 40, 'dbmagarevo'],
+      ['Сатеска', 41.27000, 20.83800, 6, undefined, 'river'],
+      ['Црна Река', 41.31428, 21.08026, 6, undefined, 'river'],
+    ],
+    route: [
+      ['Белчишта', 41.30279, 20.83127, 45, 'belcista'],
+      ['Белчишко Блато', 41.31220, 20.82374, 40, 'dbblato'],
+      ['Издеглавје', 41.33655, 20.82632, 45, 'dbizdeglavje'],
+      ['Слатинско Езеро', 41.35297, 20.84757, 40, 'dbslatino'],
+      ['Сошани', 41.32028, 20.87138, 45],
+      ['Велмеј', 41.29860, 20.90198, 45],
+      ['Лиска', 41.32400, 20.95469, 70, 'dbliska'],
+      ['Големо Илино', 41.31318, 21.00098, 50],
+      ['Железнец', 41.32620, 21.06295, 50],
+      ['Слоештица', 41.26620, 21.07731, 50],
+      ['Сталев Камен', 41.22743, 21.03311, 70, 'dbstalev'],
+      ['Смилево', 41.15467, 21.11004, 50, 'dbsmilevo'],
+      ['Илинденски херои', 41.15127, 20.98782, 50, 'dbmonument'],
+      ['Скребатно', 41.15337, 20.89196, 50],
+      ['Опеница', 41.18285, 20.86874, 50],
+      ['Куратица', 41.24277, 20.89156, 50, 'dbkuratica'],
+      ['Лешани', 41.27701, 20.86121, 45],
+    ],
+    spots: [
+      ['db.belcista', 'Белчишта', 41.30279, 20.83127, 80, 'belcista'],
+      ['db.blato', 'Белчишко Блато', 41.31220, 20.82374, 200, 'dbblato'],
+      ['db.slatino', 'Слатинско Езеро', 41.35297, 20.84757, 200, 'dbslatino'],
+      ['db.smilevo', 'Смилево', 41.15467, 21.11004, 100, 'dbsmilevo'],
+      ['db.debarca', 'Дебарца', 41.26000, 20.86000, 500],
+    ],
+    gliders: false,
+    buses: false, // no red ЈСП buses: Skopje only
+    terrainExag: 1, // true heights
+    treeThin: { ll: [41.30279, 20.83127], near: 3500, far: 8500, min: 0.1, grow: 1.6 },
+    sparseFar: 1500,
+    // the bare tops of Илинска Планина and Бигла above ~1700 m
+    treeLine: 1040, // m above the map's lowest point (661 m): ~1700 m
+    // the fields of the Сатеска valley round Белчишта; no vineyards up here
+    vineyards: 250,
+    vineShare: 0.02,
+    walker: 'pejo',
+    snowLabel: 'weather.hills',
+    refillLabel: 'fire.refill.debarca',
+    bestRaceKey: 'skopje.bestRace.debarca',
+    banners: { fire: 'Дебарца е спасена!', roll: 'Поздрав од Дебарца!' },
   },
   svetinikole: {
     id: 'svetinikole', name: 'Свети Николе', code: '032', icon: './favicon-svetinikole.svg',

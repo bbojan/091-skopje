@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Славна Дебарца: the mountains round the basin, the reeds of Белчишко Блато, the Сатеска winding through -->
+  <rect x="3" y="3" width="94" height="94" rx="14" fill="#f4ede0" stroke="#7a1f1a" stroke-width="6"/>
+  <path d="M8 50 L26 28 L40 42 L56 20 L74 40 L92 30" fill="none" stroke="#1f2a44" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <g stroke="#7a1f1a" stroke-width="3.5" stroke-linecap="round"><path d="M30 78 L28 56"/><path d="M38 78 L40 52"/><path d="M46 78 L45 58"/><path d="M54 78 L57 54"/><path d="M62 78 L61 60"/><path d="M70 78 L73 56"/></g>
+  <g fill="#7a1f1a"><ellipse cx="28" cy="55" rx="2.5" ry="5"/><ellipse cx="40" cy="51" rx="2.5" ry="5"/><ellipse cx="57" cy="53" rx="2.5" ry="5"/><ellipse cx="73" cy="55" rx="2.5" ry="5"/></g>
+  <path d="M10 88 Q30 80 50 86 T90 84" fill="none" stroke="#1f2a44" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -691,6 +691,31 @@ const PREP: Record<CityName, CityPrep> = {
     maxLevels: 8,
     buildingTags: {},
   },
+  debarca: {
+    old: null,
+    square: [41.30279, 20.83127], // the middle of Белчишта, the municipality's seat (a village: OSM has no square)
+    landmarks: {},
+    models: {},
+    placeNames: {},
+    placeIds: {
+      dbblato: 1332510800, dbslatino: 56219905, dbilino: 821320763,
+      dbopenica: 1333453288,
+    },
+    placeNodes: {
+      belcista: 1996492731, dbsmilevo: 6486541346, dbmonument: 12166134237, dbstalev: 2012552007, dbliska: 2012552064,
+      dbmagarevo: 11745361613, dbslatinovillage: 2038064776, dbizdeglavje: 2038064916, dbkuratica: 1996492669,
+    },
+    nodeLL: {
+      1996492731: [41.30279, 20.83127], 6486541346: [41.15467, 21.11004], 12166134237: [41.15127, 20.98782], // Белчишта, Смилево, „Илинденски херои“
+      2012552007: [41.22743, 21.03311], 2012552064: [41.32400, 20.95469], 11745361613: [41.35408, 20.93466], // Сталев Камен, Лиска, Магарево
+      2038064776: [41.34863, 20.86606], 2038064916: [41.33655, 20.82632], 1996492669: [41.24277, 20.89156], // Слатино, Издеглавје, Куратица
+    },
+    tall: [],
+    mid: [],
+    squareBonus: false,
+    maxLevels: 4,
+    buildingTags: {},
+  },
   svetinikole: {
     old: null,
     square: [41.86472, 21.94051], // Плоштад „Илинден“ by the town hall (OSM: a pedestrian area)

@@ -1016,6 +1016,21 @@ day/night) and fun (airplane, ring race). Tagline: „Го добивме 091 С
    errors). Not checked: the F-15 over it and flying in from a neighbour, firefighting and the race in play, the walking
    cards, switching memory, the Skopje pixel check (no shared code changed).
 
+60. **046 Славна Дебарца** (2026-12-04, on `develop`, not released; 13th in the build order):
+   Дебарца (docs/TOWNS_TODO.md, 27; the owner's name „Славна Дебарца“, the id `debarca`): the box 41.13–41.36 N,
+   20.815–21.12 E (25.5 × 25.6 km), 20 m cells, 661–1980 m, Охрид's north-east corner (41.13–41.205 N, 20.815–20.845 E)
+   `cut` (Лескоец, Велгошти and Вапила with it); edge to edge with Вевчани (w), Ресен (s), the planned Кичево (n) and Демир
+   Хисар (e). Raw OSM from macedonia.osm.pbf (`pbf2overpass.py`): 517 buildings, 870 roads; Overture adds 7,173 Microsoft
+   outlines (3,777 left out in the cut). No `mid` zone: villages only, at most 4 storeys. Белчишко Блато is OSM's unnamed
+   marsh west of Белчишта (way 1332510800, labelled by hand); Слатинско Езеро (0.22 km²) is the refill. `treeLine` 1040
+   (~1700 m) keeps the tops bare; fields on the farm mask, no vineyards. Views of Белчишко Блато, Слатинско Езеро, Смилево
+   and the Сатеска's valley; 17 race rings; five walking cards (src/i18n-towns18.ts: Белчишта, the marsh, the lake,
+   Смилево and its congress of 1903, the basin). Пресека, the pass, has no OSM point: named in the texts only. Badge 046
+   (the plan; to be confirmed). Favicon: reeds of the marsh under the mountains, the Сатеска below.
+   Checked: typecheck, build, the map in the browser (Белчишта, the overview; no console errors). Not checked: the
+   F-15, firefighting and the race in play, the walking cards, switching memory, the Skopje pixel check (no shared code
+   changed).
+
 ## Country view (Nov 2026)
 
 - **What:** Macedonia, first in the city menu (a tile as tall as four cities, `.country-tile`), shows the whole country with every map's zone (`src/zones.ts`,
@@ -1299,6 +1314,7 @@ All saved settings are `localStorage` keys starting with `skopje.`, read once at
 | Best race time in Гевгелија | `skopje.bestRace.gevgelija` | none |
 | Best race time in Крива Паланка | `skopje.bestRace.krivapalanka` | none |
 | Best race time in Свети Николе | `skopje.bestRace.svetinikole` | none |
+| Best race time in Славна Дебарца | `skopje.bestRace.debarca` | none |
 
 The camera is not in storage: it is in the address bar (`#@lat,lon,distance,tilt°,heading°` or
 a view name), so a reload or a shared link restores it; without a hash the map opens on Плоштад.

@@ -400,6 +400,18 @@ export const CITIES = {
     files: { raw: 'data/svetinikole_raw.json', scene: 'public/svetinikole.json', terrainBin: 'public/svetinikole-terrain.bin', terrainJson: 'public/svetinikole-terrain.json', overture: 'data/svetinikole_overture.json' },
     terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
   },
+  // Славна Дебарца (docs/TOWNS_TODO.md, 27): Дебарца with Белчишта, Слатино, Издеглавје, Белчишко Блато, the road from
+  // Пресека down toward Охрид, the mountains south-east to Ресен's map. Edge to edge with Вевчани (w), Ресен (s), the
+  // planned Кичево (n) and Демир Хисар (e); Охрид's north-east corner is cut
+  debarca: {
+    bbox: { s: 41.13, w: 20.815, n: 41.36, e: 21.12 },
+    tiles: [5, 5] as [number, number],
+    files: { raw: 'data/debarca_raw.json', scene: 'public/debarca.json', terrainBin: 'public/debarca-terrain.bin', terrainJson: 'public/debarca-terrain.json', overture: 'data/debarca_overture.json' },
+    cut: [
+      { s: 41.13, w: 20.815, n: 41.205, e: 20.845 }, // Охрид's map
+    ],
+    terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
+  },
 } satisfies Record<string, { bbox: Box; tiles: [number, number]; files: CityFiles; terrain: TerrainSpec; cut?: Box[] }>;
 
 export type CityName = keyof typeof CITIES;

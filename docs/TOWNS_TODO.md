@@ -9,7 +9,7 @@ and 043 Демир Капија (developer Ристе Самарџиев). **Bui
 `city-valandovo`, developer Филип Калковалиев), 033 Виница (2026-11-28, branch `claude/city-vinica-3fcf8e`),
 042 Кораб (2026-11-28, branch `claude/city-korab-3dbf80`; badge and name unconfirmed), 032 Пробиштип (2026-11-28, branch
 `claude/city-probistip-e002cd`), 034 Гевгелија, Богданци (2026-11-28, branch `claude/city-gevgelija-bbf1a8`), 031 Крива Паланка
-(2026-11-28, branch `claude/city-krivapalanka-10d12c`), 032 Свети Николе (2026-12-04, on `develop`).
+(2026-11-28, branch `claude/city-krivapalanka-10d12c`), 032 Свети Николе (2026-12-04, on `develop`), 046 Славна Дебарца (2026-12-04, on `develop`).
 Details in the first table below.
 
 ![Map extents: done (solid, ✓) and to do (dashed)](towns-map.png)
@@ -25,13 +25,13 @@ opens through the dev server. With `npm run dev` running:
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --window-size=1640,1330 --virtual-time-budget=8000 --screenshot=docs/towns-map.png http://localhost:5173/scripts/towns-map.html
 ```
 
-**To do: 20 new maps, 12 of them left** (Кочани, Меџитлија, Кратово, Штип, Струмица, Неготино, Демир Капија, Голо Брдо, Валандово, Виница, Кораб, Пробиштип, Гевгелија and Крива Паланка, Свети Николе built since; 31 maps finished on 2026-12-04), all edge to edge, no overlaps, the whole country covered. Largest first (km², official
+**To do: 20 new maps, 11 of them left** (Кочани, Меџитлија, Кратово, Штип, Струмица, Неготино, Демир Капија, Голо Брдо, Валандово, Виница, Кораб, Пробиштип, Гевгелија and Крива Паланка, Свети Николе, Славна Дебарца built since; 32 maps finished on 2026-12-04), all edge to edge, no overlaps, the whole country covered. Largest first (km², official
 towns on it):
 
 | Map | ~km² | Towns | | Map | ~km² | Towns |
 |---|---|---|---|---|---|---|
 | Куманово | 1620 | Куманово | | ~~Струмица~~ built | 690 | Струмица |
-| Велес | 1540 | Велес | | Славна Дебарца | 630 | — |
+| Велес | 1540 | Велес | | ~~Славна Дебарца~~ built | 630 | — |
 | Мариово* | 1460 | — | | ~~Свети Николе~~ built | 580 | Свети Николе |
 | Кичево | 1160 | Кичево | | ~~Крива Паланка~~ built | 570 | Крива Паланка |
 | Стоби* | 1150 | — | | ~~Гевгелија~~ built | 510 | Гевгелија, Богданци |
@@ -126,7 +126,7 @@ its own.
 | Охрид, Струга ✓ | **096** | 046 | **096** | as now |
 | Ресен ✓ | 096 | 047 | 047 | as now; shares 047 |
 | Вевчани ✓ | 096 | 046 | 046 | as now; shares 046 |
-| Славна Дебарца | 096 | 046 | 046 | shares 046 |
+| Славна Дебарца ✓ | 096 | 046 | 046 | shares 046; built 2026-12-04 |
 | Голо Брдо ✓ | 096 | 046 | 046 | shares 046; built 2026-11-25 (code and name unconfirmed, chosen during the unattended build) |
 | Битола ✓ | **097** | 047 | **097** | as now |
 | Демир Хисар | 097 | 047 | 047 | shares 047 |
@@ -174,7 +174,7 @@ bigger than its area suggests (dense villages: Тетово is 1100 km² and 16 
 | 10 | ~~Гевгелија~~ built (2026-11-28, branch `claude/city-gevgelija-bbf1a8`) | 510 | Гевгелија, Богданци | 30 |
 | 11 | ~~Крива Паланка~~ built (2026-11-28, branch `claude/city-krivapalanka-10d12c`) | 570 | Крива Паланка | 26 |
 | 12 | ~~Свети Николе~~ built (2026-12-04, on `develop`) | 580 | Свети Николе | 22 |
-| 13 | Славна Дебарца | 630 | — | 27 |
+| 13 | ~~Славна Дебарца~~ built (2026-12-04, on `develop`) | 630 | — | 27 |
 | 14 | ~~Струмица~~ built (2026-11-24) | 690 | Струмица | 4 |
 | 15 | ~~Вевчани~~ built (2026-11-23, out of order) | 690 | — | 12 |
 | 16 | ~~Кратово~~ built (2026-11-24, branch `city-kratovo`, out of order) | 790 | Кратово | 2 |
@@ -192,7 +192,7 @@ bigger than its area suggests (dense villages: Тетово is 1100 km² and 16 
 | 28 | Велес | 1540 | Велес | 15 |
 | 29 | Куманово | 1620 | Куманово | 6 |
 
-\* working names. Next to build: the first row not struck through (Славна Дебарца, 2026-12-04). The country view's
+\* working names. Next to build: the first row not struck through (Делчево, 2026-12-04). The country view's
 „Наскоро“ list (click the Македонија card) shows the planned maps in this order, sorted by the area of their zones in
 `src/zones.ts`.
 
@@ -202,7 +202,7 @@ Geofabrik extracts with `pbf2overpass.py` on the zone's box; ids `svetinikole`, 
 `data/greece.osm.pbf`, and the z15 terrain tiles of every zone in `data/terrarium`. A worker uses the raw file when its
 bbox and cuts match the zone, otherwise rebuilds it (NOTES.md item 58).
 
-## Finished (31 maps: 23 on the site, 8 on `develop` not released yet)
+## Finished (32 maps: 23 on the site, 9 on `develop` not released yet)
 
 | Map | Also on it | `?city=` | bbox (s, w, n, e) |
 |---|---|---|---|
@@ -230,6 +230,7 @@ bbox and cuts match the zone, otherwise rebuilds it (NOTES.md item 58).
 | 034 Гевгелија, Богданци (not released yet) | Негорци, Негорски Бањи, Богородица, the Богданци wind farm, the Вардар to the border | `gevgelija` | 41.10, 22.32, 41.25, 22.75 (Дојран's map cut out of the south-east corner) |
 | 031 Крива Паланка (not released yet) | Осоговски манастир, the old bazaar, the Крива Река to Деве Баир, Руен, Голеш | `krivapalanka` | 42.125, 22.25, 42.38, 22.60 (the n edge stepping down along the border, five cut rectangles) |
 | 032 Свети Николе (not released yet) | Овче Поле, Ерџелија, Амзабегово, Езеро Мавровица, Билазора | `svetinikole` | 41.80, 21.75, 42.00, 22.062 |
+| 046 Славна Дебарца (not released yet) | Белчишта, Белчишко Блато, Слатинско Езеро, Смилево, the Сатеска | `debarca` | 41.13, 20.815, 41.36, 21.12 (Охрид's north-east corner cut) |
 
 ## Planned maps
 
@@ -602,7 +603,7 @@ to Демир Хисар (11), the strip above Прилеп to Стоби (25), 
   Bulgaria): n steps down from 42.38 (west) to 42.16, and east of 22.60 nothing is left above Каменица.
 - **Landmarks:** Осоговски манастир above the town, the old bazaar, the Деве Баир crossing.
 
-### 27. Славна Дебарца (named by the owner on 2026-11-28; the municipality is Дебарца, the id stays `debarca`)
+### 27. 046 Славна Дебарца ✓ built (2026-12-04, on `develop`, not released)
 
 - **On it:** Дебарца: Белчишта, Слатино, Издеглавје, Белчишко Блато, the road from Пресека down toward Охрид;
   the mountains south-east to Ресен's map. Требеништа (20.79 E), in the municipality too, is just west of 20.815,
