@@ -1001,6 +1001,21 @@ day/night) and fun (airplane, ring race). Tagline: „Го добивме 091 С
    z15 terrain tiles of every zone in `data/terrarium`. A worker checks the box against its final bbox and cuts; a box
    that changes needs the raw file rebuilt.
 
+59. **032 Свети Николе** (2026-12-04, on `develop`, not released; 12th in the build order):
+   Свети Николе and Овче Поле (docs/TOWNS_TODO.md, 22): the box 41.80–42.00 N, 21.75–22.062 E (25.9 × 22.3 km), 20 m cells,
+   232–852 m; edge to edge with Пробиштип and Штип (e), the planned Куманово (n) and Велес (w, s), no cuts. The raw file
+   downloaded ahead on 2026-11-28 was rebuilt from macedonia.osm.pbf with `pbf2overpass.py` on the zone's box (16 s): 973
+   buildings, 2,125 roads. Overture (release 2026-11-18.0, also 2026-10-21.0) has Microsoft footprints only along the west
+   edge (1,000, Рудник to Винце); added, the town and the plain stay OSM's. A `mid` zone over the centre gives 39 blocks of 8
+   storeys. Езеро Мавровица (0.22 km², a reservoir relation) is the refill. Овче Поле: fields on the farm mask
+   (`vineyards` 380 m above the lowest point, `vineShare` 0.1). Views of Плоштад „Илинден“, Езеро Мавровица, Ѓуришки
+   манастир and Овче Поле; 17 race rings; six walking cards (src/i18n-towns17.ts: the town, Св. Никола, Овче Поле,
+   Мавровица, Билазора, Ѓуришки манастир). No hand-built models: the town church Св. Никола is OSM's outline. Badge 032
+   (the plan; to be confirmed). Favicon: Св. Никола with its bell tower over furrowed fields.
+   Checked: typecheck, build (the files in `dist/`), the map in the browser (the town, Овче Поле, the lake; no console
+   errors). Not checked: the F-15 over it and flying in from a neighbour, firefighting and the race in play, the walking
+   cards, switching memory, the Skopje pixel check (no shared code changed).
+
 ## Country view (Nov 2026)
 
 - **What:** Macedonia, first in the city menu (a tile as tall as four cities, `.country-tile`), shows the whole country with every map's zone (`src/zones.ts`,
@@ -1283,6 +1298,7 @@ All saved settings are `localStorage` keys starting with `skopje.`, read once at
 | Best race time in Пробиштип | `skopje.bestRace.probistip` | none |
 | Best race time in Гевгелија | `skopje.bestRace.gevgelija` | none |
 | Best race time in Крива Паланка | `skopje.bestRace.krivapalanka` | none |
+| Best race time in Свети Николе | `skopje.bestRace.svetinikole` | none |
 
 The camera is not in storage: it is in the address bar (`#@lat,lon,distance,tilt°,heading°` or
 a view name), so a reload or a shared link restores it; without a hash the map opens on Плоштад.

@@ -9,7 +9,7 @@ and 043 Демир Капија (developer Ристе Самарџиев). **Bui
 `city-valandovo`, developer Филип Калковалиев), 033 Виница (2026-11-28, branch `claude/city-vinica-3fcf8e`),
 042 Кораб (2026-11-28, branch `claude/city-korab-3dbf80`; badge and name unconfirmed), 032 Пробиштип (2026-11-28, branch
 `claude/city-probistip-e002cd`), 034 Гевгелија, Богданци (2026-11-28, branch `claude/city-gevgelija-bbf1a8`), 031 Крива Паланка
-(2026-11-28, branch `claude/city-krivapalanka-10d12c`).
+(2026-11-28, branch `claude/city-krivapalanka-10d12c`), 032 Свети Николе (2026-12-04, on `develop`).
 Details in the first table below.
 
 ![Map extents: done (solid, ✓) and to do (dashed)](towns-map.png)
@@ -25,14 +25,14 @@ opens through the dev server. With `npm run dev` running:
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --window-size=1640,1330 --virtual-time-budget=8000 --screenshot=docs/towns-map.png http://localhost:5173/scripts/towns-map.html
 ```
 
-**To do: 20 new maps, 13 of them left** (Кочани, Меџитлија, Кратово, Штип, Струмица, Неготино, Демир Капија, Голо Брдо, Валандово, Виница, Кораб, Пробиштип, Гевгелија and Крива Паланка built since; 30 maps finished on 2026-11-28), all edge to edge, no overlaps, the whole country covered. Largest first (km², official
+**To do: 20 new maps, 12 of them left** (Кочани, Меџитлија, Кратово, Штип, Струмица, Неготино, Демир Капија, Голо Брдо, Валандово, Виница, Кораб, Пробиштип, Гевгелија and Крива Паланка, Свети Николе built since; 31 maps finished on 2026-12-04), all edge to edge, no overlaps, the whole country covered. Largest first (km², official
 towns on it):
 
 | Map | ~km² | Towns | | Map | ~km² | Towns |
 |---|---|---|---|---|---|---|
 | Куманово | 1620 | Куманово | | ~~Струмица~~ built | 690 | Струмица |
 | Велес | 1540 | Велес | | Славна Дебарца | 630 | — |
-| Мариово* | 1460 | — | | Свети Николе | 580 | Свети Николе |
+| Мариово* | 1460 | — | | ~~Свети Николе~~ built | 580 | Свети Николе |
 | Кичево | 1160 | Кичево | | ~~Крива Паланка~~ built | 570 | Крива Паланка |
 | Стоби* | 1150 | — | | ~~Гевгелија~~ built | 510 | Гевгелија, Богданци |
 | Ново Село* | 1060 | — | | ~~Валандово~~ built | 410 | Валандово |
@@ -101,7 +101,7 @@ its own.
 | Крива Паланка ✓ | 0901 | 031 | 031 | shares 031; built 2026-11-28 |
 | Штип ✓ | **092** | 032 | **092** | built 2026-11-24 |
 | Пробиштип ✓ | 092 | 032 | 032 | shares 032; built 2026-11-28 |
-| Свети Николе | 092 | 032 | 032 | shares 032 |
+| Свети Николе ✓ | 092 | 032 | 032 | shares 032; built 2026-12-04 |
 | Радовиш | 0902 | 032 | 032 | shares 032 |
 | Струмица ✓ | **0902** | 034 | **0902** | built 2026-11-24 |
 | Валандово | 0902 | 034 | 034 | shares 034 |
@@ -173,7 +173,7 @@ bigger than its area suggests (dense villages: Тетово is 1100 km² and 16 
 | 9 | ~~Матка*~~ built (2026-11-23, out of order) | 500 | — | 20 |
 | 10 | ~~Гевгелија~~ built (2026-11-28, branch `claude/city-gevgelija-bbf1a8`) | 510 | Гевгелија, Богданци | 30 |
 | 11 | ~~Крива Паланка~~ built (2026-11-28, branch `claude/city-krivapalanka-10d12c`) | 570 | Крива Паланка | 26 |
-| 12 | Свети Николе | 580 | Свети Николе | 22 |
+| 12 | ~~Свети Николе~~ built (2026-12-04, on `develop`) | 580 | Свети Николе | 22 |
 | 13 | Славна Дебарца | 630 | — | 27 |
 | 14 | ~~Струмица~~ built (2026-11-24) | 690 | Струмица | 4 |
 | 15 | ~~Вевчани~~ built (2026-11-23, out of order) | 690 | — | 12 |
@@ -192,7 +192,7 @@ bigger than its area suggests (dense villages: Тетово is 1100 km² and 16 
 | 28 | Велес | 1540 | Велес | 15 |
 | 29 | Куманово | 1620 | Куманово | 6 |
 
-\* working names. Next to build: the first row not struck through (Свети Николе, 2026-11-28). The country view's
+\* working names. Next to build: the first row not struck through (Славна Дебарца, 2026-12-04). The country view's
 „Наскоро“ list (click the Македонија card) shows the planned maps in this order, sorted by the area of their zones in
 `src/zones.ts`.
 
@@ -202,7 +202,7 @@ Geofabrik extracts with `pbf2overpass.py` on the zone's box; ids `svetinikole`, 
 `data/greece.osm.pbf`, and the z15 terrain tiles of every zone in `data/terrarium`. A worker uses the raw file when its
 bbox and cuts match the zone, otherwise rebuilds it (NOTES.md item 58).
 
-## Finished (30 maps: 23 on the site, 7 on `develop` not released yet)
+## Finished (31 maps: 23 on the site, 8 on `develop` not released yet)
 
 | Map | Also on it | `?city=` | bbox (s, w, n, e) |
 |---|---|---|---|
@@ -229,6 +229,7 @@ bbox and cuts match the zone, otherwise rebuilds it (NOTES.md item 58).
 | 032 Пробиштип (not released yet) | Злетово, Лесновски манастир, Кочанско Езеро, Пониква | `probistip` | 41.945, 22.062, 42.04, 22.495 |
 | 034 Гевгелија, Богданци (not released yet) | Негорци, Негорски Бањи, Богородица, the Богданци wind farm, the Вардар to the border | `gevgelija` | 41.10, 22.32, 41.25, 22.75 (Дојран's map cut out of the south-east corner) |
 | 031 Крива Паланка (not released yet) | Осоговски манастир, the old bazaar, the Крива Река to Деве Баир, Руен, Голеш | `krivapalanka` | 42.125, 22.25, 42.38, 22.60 (the n edge stepping down along the border, five cut rectangles) |
+| 032 Свети Николе (not released yet) | Овче Поле, Ерџелија, Амзабегово, Езеро Мавровица, Билазора | `svetinikole` | 41.80, 21.75, 42.00, 22.062 |
 
 ## Planned maps
 
@@ -543,7 +544,7 @@ bbox and cuts match the zone, otherwise rebuilds it (NOTES.md item 58).
 Split up by the owner: the strip west of and above Крушево went to Кичево (10), the part between Крушево and Прилеп
 to Демир Хисар (11), the strip above Прилеп to Стоби (25), the part east of Прилеп to Мариово (16).
 
-### 22. Свети Николе
+### 22. 032 Свети Николе ✓ built (2026-12-04, on `develop`, not released)
 
 - **On it:** Свети Николе, Овче Поле, Ерџелија, Амзабегово, the Светиниколска Река.
 - **Code:** open (phone code 032). `?city=svetinikole`.

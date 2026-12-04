@@ -392,6 +392,14 @@ export const CITIES = {
     // Голем Кораб's summit (2764 m): the 20 m cells and the smoothing leave it ~50 m low
     terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [[41.79034, 20.54686, 2764, 300]] } as TerrainSpec,
   },
+  // Свети Николе (docs/TOWNS_TODO.md, 22): the town in Овче Поле, Ерџелија, Амзабегово, Езеро Мавровица, the
+  // Светиниколска Река. Edge to edge with Пробиштип and Штип (e), Куманово (n), Велес (w and s)
+  svetinikole: {
+    bbox: { s: 41.80, w: 21.75, n: 42.00, e: 22.062 },
+    tiles: [5, 4] as [number, number],
+    files: { raw: 'data/svetinikole_raw.json', scene: 'public/svetinikole.json', terrainBin: 'public/svetinikole-terrain.bin', terrainJson: 'public/svetinikole-terrain.json', overture: 'data/svetinikole_overture.json' },
+    terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
+  },
 } satisfies Record<string, { bbox: Box; tiles: [number, number]; files: CityFiles; terrain: TerrainSpec; cut?: Box[] }>;
 
 export type CityName = keyof typeof CITIES;

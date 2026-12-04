@@ -5,7 +5,7 @@ import type { Key } from './i18n.ts';
 import type { Vec3 } from './types.ts';
 import type { TreeThin } from './city.ts';
 
-export const CITY_IDS = ['skopje', 'kavadarci', 'rostuse', 'ohrid', 'bitola', 'krusevo', 'prilep', 'dojran', 'berovo', 'tetovo', 'resen', 'brod', 'kamenica', 'kocani', 'medzitlija', 'golobrdo', 'kratovo', 'negotino', 'stip', 'strumica', 'vevcani', 'batinci', 'matka', 'demirkapija', 'valandovo', 'vinica', 'korab', 'probistip', 'gevgelija', 'krivapalanka'] as const;
+export const CITY_IDS = ['skopje', 'kavadarci', 'rostuse', 'ohrid', 'bitola', 'krusevo', 'prilep', 'dojran', 'berovo', 'tetovo', 'resen', 'brod', 'kamenica', 'kocani', 'medzitlija', 'golobrdo', 'kratovo', 'negotino', 'stip', 'strumica', 'vevcani', 'batinci', 'matka', 'demirkapija', 'valandovo', 'vinica', 'korab', 'probistip', 'gevgelija', 'krivapalanka', 'svetinikole'] as const;
 export type CityId = (typeof CITY_IDS)[number];
 
 /** People living on each map, for the order of the city menu (largest first): the towns in the map's name, 2021 census
@@ -14,7 +14,7 @@ export type CityId = (typeof CITY_IDS)[number];
  *  A new map needs its line here (a missing one fails the typecheck). */
 export const POPULATION: Record<CityId, number> = {
   skopje: 526502, tetovo: 63176 + 32814, bitola: 69287, prilep: 63308, ohrid: 38818 + 15009, stip: 42000, strumica: 33825,
-  kavadarci: 32038, kocani: 24632, gevgelija: 15156 + 5244, golobrdo: 14710, krivapalanka: 13481, rostuse: 11735 + 872 + 212,
+  kavadarci: 32038, kocani: 24632, gevgelija: 15156 + 5244, golobrdo: 14710, krivapalanka: 13481, svetinikole: 13220, rostuse: 11735 + 872 + 212,
   negotino: 12488, probistip: 9760, vinica: 8584, berovo: 5850 + 2471, resen: 7904, batinci: 7267, kratovo: 5401,
   kamenica: 4368, krusevo: 4104, valandovo: 3671, brod: 3643, demirkapija: 2643, vevcani: 2343, dojran: 997 + 413,
   medzitlija: 155, korab: 0, matka: 0,
@@ -1483,6 +1483,89 @@ export const CITIES: Record<CityId, CitySpec> = {
     refillLabel: 'fire.refill.probistip',
     bestRaceKey: 'skopje.bestRace.probistip',
     banners: { fire: 'Пробиштип е спасен!', roll: 'Поздрав од Пробиштип!' },
+  },
+  svetinikole: {
+    id: 'svetinikole', name: 'Свети Николе', code: '032', icon: './favicon-svetinikole.svg',
+    files: { scene: './svetinikole.json', terrainBin: './svetinikole-terrain.bin', terrainJson: './svetinikole-terrain.json' },
+    sceneBytes: 1.42e6,
+    views: {
+      center: { place: 'svetinikole', ll: [41.86473, 21.94205], d: 650, polar: 0.82, az: 0.3 },
+      snsquare: { place: 'snsquare', ll: [41.86472, 21.94051], d: 300, polar: 0.9, az: -0.3 }, // Плоштад „Илинден“, the town hall, Св. Никола
+      snlake: { ll: [41.91404, 21.98258], d: 2600, polar: 1.0, az: 0.4 }, // Езеро Мавровица north-east of the town
+      sngjurishte: { place: 'sngjurishte', ll: [41.90314, 21.83758], d: 450, polar: 0.95, az: 0.5 }, // Ѓуришки манастир on its hill
+      snpole: { ll: [41.84000, 21.97000], d: 3500, polar: 1.05, az: -0.5 }, // Овче Поле south of the town toward Амзабегово and Ерџелија
+      overview: { ll: [41.90000, 21.906], d: 26000, polar: 0.72, az: 0 }, // 26 km: the controls' limit
+    },
+    districts: [
+      ['Свети Николе', 41.86473, 21.94205], ['Ерџелија', 41.83463, 22.03774, 30], ['Амзабегово', 41.81171, 21.99465, 30],
+      ['Кадрифаково', 41.80885, 22.04633, 30], ['Пеширово', 41.82238, 21.98438, 30], ['Горно Црнилиште', 41.81657, 21.96510, 30],
+      ['Долно Црнилиште', 41.81671, 21.95417, 30], ['Кнежје', 41.84713, 21.90580, 30], ['Ѓуземелци', 41.82876, 21.87611, 30],
+      ['Милино', 41.80387, 21.86736, 30], ['Иванковци', 41.84903, 21.82020, 30], ['Лугунци', 41.83488, 21.77914, 30],
+      ['Рудник', 41.84299, 21.75622, 30], ['Крушје', 41.87683, 21.76707, 30], ['Џидимирци', 41.89590, 21.79246, 30],
+      ['Горобинци', 41.87477, 21.87549, 30], ['Трстеник', 41.89023, 21.85810, 30], ['Сопот', 41.90011, 21.86578, 30],
+      ['Преод', 41.90956, 21.85179, 30], ['Крушица', 41.91468, 21.82269, 30], ['Дивље', 41.92702, 21.76801, 30],
+      ['Сушица', 41.95909, 21.78137, 30], ['Живиње', 41.97949, 21.80912, 30], ['Винце', 41.99442, 21.75717, 30],
+      ['Малино', 41.94898, 21.84335, 30], ['Алакинци', 41.94397, 21.88023, 30], ['Стањевци', 41.95622, 21.90170, 30],
+      ['Павлешенци', 41.99907, 21.90152, 30], ['Долно Ѓуѓанци', 41.96676, 21.95579, 30], ['Горно Ѓуѓанци', 41.99243, 21.98665, 30],
+      ['Строиманци', 41.99389, 22.01114, 30], ['Орел', 41.93848, 21.97597, 30], ['Немањици', 41.91607, 22.01081, 30],
+      ['Ранченци', 41.92495, 22.04995, 30], ['Патетино', 41.95330, 22.06161, 30], ['Овче Поле', 41.84000, 21.96000, 150],
+    ],
+    labels: [
+      ['Плоштад „Илинден“', 41.86472, 21.94051, 8, 'snsquare'],
+      ['Општина', 41.86478, 21.94159, 10, 'sntownhall'],
+      ['Св. Никола', 41.86629, 21.94233, 12, 'snnikola'],
+      ['Св. Лидија Македонска', 41.86120, 21.93932, 10, 'snlidija'],
+      ['Народен музеј', 41.86501, 21.94189, 8, 'snmuseum'],
+      ['Дом на културата', 41.86430, 21.94027, 8, 'sndom'],
+      ['Градски парк', 41.86471, 21.93875, 6, 'snpark'],
+      ['Езеро Мавровица', 41.91404, 21.98258, 6],
+      ['Ѓуришки манастир', 41.90314, 21.83758, 12, 'sngjurishte'],
+      ['Билазора', 41.84974, 21.90997, 10, 'snbilazora'],
+      ['Мездра', 41.92072, 21.92569, 10, 'snmezdra'],
+      ['Градиште', 41.89891, 21.83633, 30, 'sngradiste'],
+      ['Венец', 41.92534, 21.77697, 30, 'snvenec'],
+      ['Светиниколска Река', 41.84500, 21.97000, 6, undefined, 'river'],
+    ],
+    route: [
+      ['Свети Николе', 41.86473, 21.94205, 45, 'svetinikole'],
+      ['Езеро Мавровица', 41.91404, 21.98258, 40],
+      ['Немањици', 41.91607, 22.01081, 50],
+      ['Ранченци', 41.92495, 22.04995, 50],
+      ['Ерџелија', 41.83463, 22.03774, 50, 'snerdzelija'],
+      ['Кадрифаково', 41.80885, 22.04633, 50],
+      ['Амзабегово', 41.81171, 21.99465, 50, 'snamzabegovo'],
+      ['Горно Црнилиште', 41.81657, 21.96510, 50],
+      ['Билазора', 41.84974, 21.90997, 45, 'snbilazora'],
+      ['Милино', 41.80387, 21.86736, 50],
+      ['Иванковци', 41.84903, 21.82020, 50],
+      ['Ѓуришки манастир', 41.90314, 21.83758, 50, 'sngjurishte'],
+      ['Венец', 41.92534, 21.77697, 60, 'snvenec'],
+      ['Живиње', 41.97949, 21.80912, 50],
+      ['Стањевци', 41.95622, 21.90170, 50],
+      ['Мездра', 41.92072, 21.92569, 50, 'snmezdra'],
+      ['Плоштад „Илинден“', 41.86472, 21.94051, 45, 'snsquare'],
+    ],
+    spots: [
+      ['sn.town', 'Свети Николе', 41.86473, 21.94205, 70, 'svetinikole'],
+      ['sn.nikola', 'Св. Никола', 41.86629, 21.94233, 60, 'snnikola'],
+      ['sn.pole', 'Овче Поле', 41.84000, 21.96000, 400],
+      ['sn.lake', 'Езеро Мавровица', 41.91404, 21.98258, 250],
+      ['sn.bilazora', 'Билазора', 41.84974, 21.90997, 150, 'snbilazora'],
+      ['sn.gjurishte', 'Ѓуришки манастир', 41.90314, 21.83758, 120, 'sngjurishte'],
+    ],
+    gliders: false,
+    buses: false, // no red ЈСП buses: Skopje only
+    terrainExag: 1, // true heights
+    treeThin: { ll: [41.86473, 21.94205], near: 3500, far: 8500, min: 0.1, grow: 1.6 },
+    sparseFar: 1500,
+    // Овче Поле: wheat and other fields on the open plain and the gentle hills, a few vineyards toward Ерџелија
+    vineyards: 380, // m above the map's lowest point (232 m)
+    vineShare: 0.1,
+    walker: 'pejo',
+    snowLabel: 'weather.hills',
+    refillLabel: 'fire.refill.svetinikole',
+    bestRaceKey: 'skopje.bestRace.svetinikole',
+    banners: { fire: 'Свети Николе е спасен!', roll: 'Поздрав од Свети Николе!' },
   },
   krivapalanka: {
     id: 'krivapalanka', name: 'Крива Паланка', code: '031', icon: './favicon-krivapalanka.svg',

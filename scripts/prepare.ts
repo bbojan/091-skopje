@@ -691,6 +691,31 @@ const PREP: Record<CityName, CityPrep> = {
     maxLevels: 8,
     buildingTags: {},
   },
+  svetinikole: {
+    old: null,
+    square: [41.86472, 21.94051], // Плоштад „Илинден“ by the town hall (OSM: a pedestrian area)
+    landmarks: {},
+    models: {},
+    placeNames: {},
+    placeIds: {
+      sntownhall: 839150821, snmuseum: 839150822, sndom: 839048204, snpark: 167301588, snsquare: 839048186,
+      snnikola: 839361758, snlidija: 839862837, sngjurishte: 1525565096, snbilazora: 698993277, sndam: 853217467,
+    },
+    placeNodes: {
+      svetinikole: 419032198, snerdzelija: 1875252741, snamzabegovo: 1787085787, sngradiste: 1910070079, snvenec: 3649234308,
+      snmezdra: 1877295365,
+    },
+    nodeLL: {
+      419032198: [41.86473, 21.94205], 1875252741: [41.83463, 22.03774], 1787085787: [41.81171, 21.99465], // Свети Николе, Ерџелија, Амзабегово
+      1910070079: [41.89891, 21.83633], 3649234308: [41.92534, 21.77697], 1877295365: [41.92072, 21.92569], // Градиште (861 m), Венец (853 m), Мездра
+    },
+    tall: [],
+    // the blocks of flats round the square and along the main streets of Свети Николе (the villages are low houses)
+    mid: [[41.8590, 41.8700, 21.9320, 21.9480]],
+    squareBonus: false,
+    maxLevels: 8,
+    buildingTags: {},
+  },
   krivapalanka: {
     old: null,
     square: [42.20590, 22.33620], // the centre of Крива Паланка by the town hall and the Дом на култура (OSM has no square there)
