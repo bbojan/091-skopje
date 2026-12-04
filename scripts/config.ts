@@ -511,6 +511,17 @@ export const CITIES = {
     cut: [{ s: 41.41, w: 21.85, n: 41.462, e: 22.062 }], // Кавадарци's map
     terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
   },
+  kicevo: {
+    bbox: { s: 41.33, w: 20.815, n: 41.725, e: 21.31 },
+    tiles: [6, 6] as [number, number],
+    files: { raw: 'data/kicevo_raw.json', scene: 'public/kicevo.json', terrainBin: 'public/kicevo-terrain.bin', terrainJson: 'public/kicevo-terrain.json', overture: 'data/kicevo_overture.json' },
+    cut: [
+      { s: 41.45, w: 21.12, n: 41.725, e: 21.31 }, // Брод's map
+      { s: 41.33, w: 21.19, n: 41.405, e: 21.31 }, // Крушево's map
+      { s: 41.33, w: 20.815, n: 41.36, e: 21.12 }, // Славна Дебарца's map
+    ],
+    terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
+  },
 } satisfies Record<string, { bbox: Box; tiles: [number, number]; files: CityFiles; terrain: TerrainSpec; cut?: Box[] }>;
 
 export type CityName = keyof typeof CITIES;

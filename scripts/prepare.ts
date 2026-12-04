@@ -691,6 +691,29 @@ const PREP: Record<CityName, CityPrep> = {
     maxLevels: 8,
     buildingTags: {},
   },
+  kicevo: {
+    old: null,
+    square: [41.51030, 20.96026], // by the town hall in the centre of Кичево
+    landmarks: {},
+    models: {},
+    placeNames: {},
+    placeIds: { kcprecista: 1315424670, kcselecki: 804719910, kckale: 192125506, kctownhall: 227195447 },
+    placeNodes: {
+      kicevo: 299302852, kcclock: 2026911763, kcdrugovo: 1950592421, kczajas: 2040242976, kcsrbica: 2041682252,
+      kcdobravoda: 26862789, kcjoskov: 1875796242, kcizvor: 1987609845, kczitose: 330510914, kcbrezovo: 1823906987,
+    },
+    nodeLL: {
+      299302852: [41.50890, 20.95852], 2026911763: [41.51193, 20.97024], 1950592421: [41.48717, 20.93080], // Кичево, the clock tower, Другово
+      2040242976: [41.60730, 20.93868], 2041682252: [41.58832, 21.03165], 26862789: [41.66049, 21.05228], // Зајас, Србица, Добра Вода (2062 m)
+      1875796242: [41.56222, 21.10502], 1987609845: [41.48027, 20.82141], 330510914: [41.42008, 21.29218], // Јошков Камен (1917 m), Извор, Житоше
+      1823906987: [41.34196, 21.12384], // Брезово
+    },
+    tall: [],
+    mid: [[41.505, 41.517, 20.952, 20.968]], // the town centre's blocks of flats
+    squareBonus: false,
+    maxLevels: 6,
+    buildingTags: {},
+  },
   stobi: {
     old: null,
     square: [41.57677, 21.94586], // the middle of Градско, the municipality's seat (a village: OSM has no square)

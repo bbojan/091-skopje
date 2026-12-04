@@ -1137,6 +1137,20 @@ day/night) and fun (airplane, ring race). Tagline: „Го добивме 091 С
    Not checked: the F-15, firefighting and the race in play, the walking cards, switching memory, the Skopje pixel check
    (no shared code changed).
 
+68. **095 Кичево** (2026-12-04, on `develop`, not released; 26th in the build order):
+   Кичево (docs/TOWNS_TODO.md, 10): the box 41.33–41.725 N, 20.815–21.31 E, 20 m cells, 467–2056 m; Брод's map
+   (41.45–41.725 N, 21.12–21.31 E), Крушево's (41.33–41.405 N, 21.19–21.31 E) and Славна Дебарца's strip (41.33–41.36 N,
+   20.815–21.12 E) `cut` (`SHAPES` in src/zones.ts); edge to edge with Тетово (n), Ростуше (w), Славна Дебарца and Демир
+   Хисар (s), Крушево and Брод (e). Raw OSM from macedonia.osm.pbf (`pbf2overpass.py`); after the cut 4,666 OSM
+   buildings and 2,779 roads, Overture adds 26,826 Microsoft outlines. A `mid` zone round the town centre. Осломејско
+   Езеро (0.48 km², by the power plant) is the refill. `treeLine` 1250 (~1720 m) for Сува Гора; a few vineyards
+   (`vineShare` 0.03). The peak OSM calls Добра Вода (2062 m) is Сува Гора's top.
+   Views of Пречиста, Осломеј, Сува Гора and the Треска; 17 race rings; four walking cards (src/i18n-towns26.ts).
+   `POPULATION`: OSM's town figure (31,000). Badge 095 (the plan). Favicon: the clock tower before the hills.
+   Checked: typecheck, build, the map in the browser (no console errors; views rendered with frames stepped by hand).
+   Not checked: the F-15, firefighting and the race in play, the walking cards, switching memory, the Skopje pixel check
+   (no shared code changed).
+
 ## Country view (Nov 2026)
 
 - **What:** Macedonia, first in the city menu (a tile as tall as four cities, `.country-tile`), shows the whole country with every map's zone (`src/zones.ts`,
@@ -1428,6 +1442,7 @@ All saved settings are `localStorage` keys starting with `skopje.`, read once at
 | Best race time in Скопска Црна Гора | `skopje.bestRace.crnagora` | none |
 | Best race time in Ново Село | `skopje.bestRace.novoselo` | none |
 | Best race time in Стоби | `skopje.bestRace.stobi` | none |
+| Best race time in Кичево | `skopje.bestRace.kicevo` | none |
 
 The camera is not in storage: it is in the address bar (`#@lat,lon,distance,tilt°,heading°` or
 a view name), so a reload or a shared link restores it; without a hash the map opens on Плоштад.
