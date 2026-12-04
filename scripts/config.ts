@@ -429,6 +429,21 @@ export const CITIES = {
     ],
     terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
   },
+  // Демир Хисар (docs/TOWNS_TODO.md, 11): the town on the upper Црна, Слепче, the hills down to Битола's map, the east
+  // edge of Пелагонија between Крушево and Прилеп (Кривогаштани, Житоше). An outline round its neighbours (src/zones.ts):
+  // Ресен's corner, Крушево's map and Брод's south, the planned Стоби and Новаци are cut
+  demirhisar: {
+    bbox: { s: 41.085, w: 21.12, n: 41.45, e: 21.49 },
+    tiles: [6, 6] as [number, number],
+    files: { raw: 'data/demirhisar_raw.json', scene: 'public/demirhisar.json', terrainBin: 'public/demirhisar-terrain.bin', terrainJson: 'public/demirhisar-terrain.json', overture: 'data/demirhisar_overture.json' },
+    cut: [
+      { s: 41.085, w: 21.12, n: 41.13, e: 21.165 }, // Ресен's map
+      { s: 41.33, w: 21.12, n: 41.45, e: 21.31 }, // Крушево's map and, round it, Брод's and Дебарца's neighbours
+      { s: 41.41, w: 21.42, n: 41.45, e: 21.49 }, // the planned Стоби
+      { s: 41.085, w: 21.40, n: 41.31, e: 21.49 }, // the planned Новаци and Битола's corner
+    ],
+    terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
+  },
 } satisfies Record<string, { bbox: Box; tiles: [number, number]; files: CityFiles; terrain: TerrainSpec; cut?: Box[] }>;
 
 export type CityName = keyof typeof CITIES;

@@ -691,6 +691,32 @@ const PREP: Record<CityName, CityPrep> = {
     maxLevels: 8,
     buildingTags: {},
   },
+  demirhisar: {
+    old: null,
+    square: [41.22399, 21.20341], // the centre of Демир Хисар (OSM has no square there)
+    landmarks: {},
+    models: {},
+    placeNames: {},
+    placeIds: {
+      dhslepce: 837627783, dhdobromir: 837627787, dhzurce: 881329322, dhlisolaj: 848609726, dhpasino: 435146558,
+      dhbelopole: 1044295874, dhuspenie: 1311870631, dhkrivogastani: 891518919,
+    },
+    placeNodes: {
+      demirhisar: 305729836, dhkale: 26863297, dhbelkamen: 5814032669, dhmogila: 1811552558, dhkrivo: 409811046,
+      dhstrezevo: 1630056965, dhsuvodol: 1630056813, dhlube: 6901630767, dhzitose: 4821141224,
+    },
+    nodeLL: {
+      305729836: [41.22399, 21.20341], 26863297: [41.22668, 21.28941], 5814032669: [41.11550, 21.20380], // Демир Хисар, Кале (1492 m), Бел Камен
+      1811552558: [41.10800, 21.37900], 409811046: [41.33679, 21.33171], 1630056965: [41.13724, 21.18845], // Могила, Кривогаштани, Стрежево
+      1630056813: [41.21064, 21.22088], 6901630767: [41.27557, 21.36854], 4821141224: [41.33508, 21.46379], // Суводол, Љубе Грујоски, Мало Коњари
+    },
+    tall: [],
+    // the few blocks of flats in Демир Хисар (the villages are low houses)
+    mid: [[41.2200, 41.2280, 21.1990, 21.2080]],
+    squareBonus: false,
+    maxLevels: 6,
+    buildingTags: {},
+  },
   delcevo: {
     old: null,
     square: [41.96520, 22.77400], // the centre of Делчево by the town hall, the Дом на културата and Гоце Делчев's monument

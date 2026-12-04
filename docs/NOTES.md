@@ -1047,6 +1047,20 @@ day/night) and fun (airplane, ring race). Tagline: „Го добивме 091 С
    the F-15, firefighting and the race in play, the walking cards, switching memory, the Skopje pixel check (no shared
    code changed).
 
+62. **047 Демир Хисар** (2026-12-04, on `develop`, not released; 18th in the build order):
+   Демир Хисар (docs/TOWNS_TODO.md, 11): the plan's outline (src/zones.ts) in its rectangle 41.085–41.45 N, 21.12–21.49 E
+   (31.0 × 40.6 km), 20 m cells, 575–1774 m, four `cut` rectangles: Ресен's corner (41.085–41.13 N, 21.12–21.165 E), Крушево's
+   map and round it (41.33–41.45 N, 21.12–21.31 E), the planned Стоби (41.41–41.45 N, 21.42–21.49 E) and Новаци (41.085–41.31 N,
+   21.40–21.49 E). Смилево (21.110 E) is on Славна Дебарца's map, not this one. Raw OSM from macedonia.osm.pbf
+   (`pbf2overpass.py`): 3,884 buildings, 4,522 roads; Overture adds 25,094 Microsoft outlines (26,331 in all, a 5.7 MB scene).
+   A small `mid` zone over the town's centre; at most 6 storeys. Стрежевско Езеро (3.0 km²) is the refill. Fields on the
+   farm mask (Пелагонија), few vineyards. Views of Слепченски манастир, Стрежевско Езеро, the Црна's valley and
+   Пелагонија at Кривогаштани; 17 race rings past six monasteries; five walking cards (src/i18n-towns20.ts: the town, Слепче
+   and its Apostle of the 12th century, the lake, the Црна, Пелагонија). `POPULATION`: the municipality of 2021 (7,260).
+   Badge 047 (the plan; to be confirmed). Favicon: the „iron fortress“, a tower over wooded hills.
+   Checked: typecheck, build, the map in the browser (the town; no console errors). Not checked: the F-15, firefighting
+   and the race in play, the walking cards, switching memory, the Skopje pixel check (no shared code changed).
+
 ## Country view (Nov 2026)
 
 - **What:** Macedonia, first in the city menu (a tile as tall as four cities, `.country-tile`), shows the whole country with every map's zone (`src/zones.ts`,
@@ -1332,6 +1346,7 @@ All saved settings are `localStorage` keys starting with `skopje.`, read once at
 | Best race time in Свети Николе | `skopje.bestRace.svetinikole` | none |
 | Best race time in Славна Дебарца | `skopje.bestRace.debarca` | none |
 | Best race time in Делчево | `skopje.bestRace.delcevo` | none |
+| Best race time in Демир Хисар | `skopje.bestRace.demirhisar` | none |
 
 The camera is not in storage: it is in the address bar (`#@lat,lon,distance,tilt°,heading°` or
 a view name), so a reload or a shared link restores it; without a hash the map opens on Плоштад.

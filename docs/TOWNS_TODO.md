@@ -9,7 +9,7 @@ and 043 Демир Капија (developer Ристе Самарџиев). **Bui
 `city-valandovo`, developer Филип Калковалиев), 033 Виница (2026-11-28, branch `claude/city-vinica-3fcf8e`),
 042 Кораб (2026-11-28, branch `claude/city-korab-3dbf80`; badge and name unconfirmed), 032 Пробиштип (2026-11-28, branch
 `claude/city-probistip-e002cd`), 034 Гевгелија, Богданци (2026-11-28, branch `claude/city-gevgelija-bbf1a8`), 031 Крива Паланка
-(2026-11-28, branch `claude/city-krivapalanka-10d12c`), 032 Свети Николе (2026-12-04, on `develop`), 046 Славна Дебарца (2026-12-04, on `develop`), 033 Делчево (2026-12-04, on `develop`).
+(2026-11-28, branch `claude/city-krivapalanka-10d12c`), 032 Свети Николе (2026-12-04, on `develop`), 046 Славна Дебарца (2026-12-04, on `develop`), 033 Делчево (2026-12-04, on `develop`), 047 Демир Хисар (2026-12-04, on `develop`).
 Details in the first table below.
 
 ![Map extents: done (solid, ✓) and to do (dashed)](towns-map.png)
@@ -25,7 +25,7 @@ opens through the dev server. With `npm run dev` running:
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --window-size=1640,1330 --virtual-time-budget=8000 --screenshot=docs/towns-map.png http://localhost:5173/scripts/towns-map.html
 ```
 
-**To do: 20 new maps, 10 of them left** (Кочани, Меџитлија, Кратово, Штип, Струмица, Неготино, Демир Капија, Голо Брдо, Валандово, Виница, Кораб, Пробиштип, Гевгелија and Крива Паланка, Свети Николе, Славна Дебарца, Делчево built since; 33 maps finished on 2026-12-04), all edge to edge, no overlaps, the whole country covered. Largest first (km², official
+**To do: 20 new maps, 9 of them left** (Кочани, Меџитлија, Кратово, Штип, Струмица, Неготино, Демир Капија, Голо Брдо, Валандово, Виница, Кораб, Пробиштип, Гевгелија and Крива Паланка, Свети Николе, Славна Дебарца, Делчево, Демир Хисар built since; 34 maps finished on 2026-12-04), all edge to edge, no overlaps, the whole country covered. Largest first (km², official
 towns on it):
 
 | Map | ~km² | Towns | | Map | ~km² | Towns |
@@ -41,7 +41,7 @@ towns on it):
 | Радовиш | 900 | Радовиш | | ~~Кораб*~~ built | 370 | — |
 | ~~Штип~~ built | 820 | Штип | | ~~Виница~~ built | 340 | Виница |
 | ~~Демир Капија~~ built | 820 | Демир Капија | | ~~Голо Брдо*~~ built | 280 | — |
-| Демир Хисар | 810 | Демир Хисар | | ~~Меџитлија*~~ built | 300 | — |
+| ~~Демир Хисар~~ built | 810 | Демир Хисар | | ~~Меџитлија*~~ built | 300 | — |
 | ~~Делчево~~ built | 770 | Делчево | | ~~Кочани~~ built | 190 | Кочани |
 | ~~Кратово~~ built | 790 | Кратово | | | | |
 
@@ -129,7 +129,7 @@ its own.
 | Славна Дебарца ✓ | 096 | 046 | 046 | shares 046; built 2026-12-04 |
 | Голо Брдо ✓ | 096 | 046 | 046 | shares 046; built 2026-11-25 (code and name unconfirmed, chosen during the unattended build) |
 | Битола ✓ | **097** | 047 | **097** | as now |
-| Демир Хисар | 097 | 047 | 047 | shares 047 |
+| Демир Хисар ✓ | 097 | 047 | 047 | shares 047; built 2026-12-04 |
 | Новаци | 097 | 047 | 047 | shares 047 |
 | Меџитлија ✓ | 097 | 047 | 047 | shares 047; built 2026-11-24 |
 | Прилеп ✓ | **098** | 048 | **098** | changed 2026-11-23 (was 048) |
@@ -179,7 +179,7 @@ bigger than its area suggests (dense villages: Тетово is 1100 km² and 16 
 | 15 | ~~Вевчани~~ built (2026-11-23, out of order) | 690 | — | 12 |
 | 16 | ~~Кратово~~ built (2026-11-24, branch `city-kratovo`, out of order) | 790 | Кратово | 2 |
 | 17 | ~~Делчево~~ built (2026-12-04, on `develop`) | 770 | Делчево | 13 |
-| 18 | Демир Хисар | 810 | Демир Хисар | 11 |
+| 18 | ~~Демир Хисар~~ built (2026-12-04, on `develop`) | 810 | Демир Хисар | 11 |
 | 19 | ~~Штип~~ built (2026-11-24, out of order) | 820 | Штип | 3 |
 | 20 | ~~Демир Капија~~ built (2026-11-24, branch `demirkapija`, out of order) | 820 | Демир Капија | 31 |
 | 21 | Радовиш | 900 | Радовиш | 24 |
@@ -192,7 +192,7 @@ bigger than its area suggests (dense villages: Тетово is 1100 km² and 16 
 | 28 | Велес | 1540 | Велес | 15 |
 | 29 | Куманово | 1620 | Куманово | 6 |
 
-\* working names. Next to build: the first row not struck through (Демир Хисар, 2026-12-04). The country view's
+\* working names. Next to build: the first row not struck through (Радовиш, 2026-12-04). The country view's
 „Наскоро“ list (click the Македонија card) shows the planned maps in this order, sorted by the area of their zones in
 `src/zones.ts`.
 
@@ -202,7 +202,7 @@ Geofabrik extracts with `pbf2overpass.py` on the zone's box; ids `svetinikole`, 
 `data/greece.osm.pbf`, and the z15 terrain tiles of every zone in `data/terrarium`. A worker uses the raw file when its
 bbox and cuts match the zone, otherwise rebuilds it (NOTES.md item 58).
 
-## Finished (33 maps: 23 on the site, 10 on `develop` not released yet)
+## Finished (34 maps: 23 on the site, 11 on `develop` not released yet)
 
 | Map | Also on it | `?city=` | bbox (s, w, n, e) |
 |---|---|---|---|
@@ -232,6 +232,7 @@ bbox and cuts match the zone, otherwise rebuilds it (NOTES.md item 58).
 | 032 Свети Николе (not released yet) | Овче Поле, Ерџелија, Амзабегово, Езеро Мавровица, Билазора | `svetinikole` | 41.80, 21.75, 42.00, 22.062 |
 | 046 Славна Дебарца (not released yet) | Белчишта, Белчишко Блато, Слатинско Езеро, Смилево, the Сатеска | `debarca` | 41.13, 20.815, 41.36, 21.12 (Охрид's north-east corner cut) |
 | 033 Делчево (not released yet) | Звегор, Габрово, Разловци, Лошана, Голак, Малешевски Планини | `delcevo` | 41.65, 22.71, 42.10, 23.045 (an L: Берово's and Радовиш's corner cut, the e edge stepping along the Bulgarian border) |
+| 047 Демир Хисар (not released yet) | Слепче, Стрежевско Езеро, Могила, Кривогаштани, the Црна's upper valley, the east edge of Пелагонија | `demirhisar` | 41.085, 21.12, 41.45, 21.49 (an outline: Ресен's corner, Крушево's map, the planned Стоби and Новаци cut) |
 
 ## Planned maps
 
@@ -378,7 +379,7 @@ bbox and cuts match the zone, otherwise rebuilds it (NOTES.md item 58).
   20 m cells. No overlaps.
 - **Landmarks:** Пречиста, the town centre, the Треска's upper valley.
 
-### 11. Демир Хисар
+### 11. 047 Демир Хисар ✓ built (2026-12-04, on `develop`, not released)
 
 - **On it:** Демир Хисар, Слепче monastery, Смилево, the hills down to Битола's map, the edge of Пелагонија
   between Крушево and Прилеп (Кривогаштани, Житоше, Ропотово).

@@ -5,7 +5,7 @@ import type { Key } from './i18n.ts';
 import type { Vec3 } from './types.ts';
 import type { TreeThin } from './city.ts';
 
-export const CITY_IDS = ['skopje', 'kavadarci', 'rostuse', 'ohrid', 'bitola', 'krusevo', 'prilep', 'dojran', 'berovo', 'tetovo', 'resen', 'brod', 'kamenica', 'kocani', 'medzitlija', 'golobrdo', 'kratovo', 'negotino', 'stip', 'strumica', 'vevcani', 'batinci', 'matka', 'demirkapija', 'valandovo', 'vinica', 'korab', 'probistip', 'gevgelija', 'krivapalanka', 'svetinikole', 'debarca', 'delcevo'] as const;
+export const CITY_IDS = ['skopje', 'kavadarci', 'rostuse', 'ohrid', 'bitola', 'krusevo', 'prilep', 'dojran', 'berovo', 'tetovo', 'resen', 'brod', 'kamenica', 'kocani', 'medzitlija', 'golobrdo', 'kratovo', 'negotino', 'stip', 'strumica', 'vevcani', 'batinci', 'matka', 'demirkapija', 'valandovo', 'vinica', 'korab', 'probistip', 'gevgelija', 'krivapalanka', 'svetinikole', 'debarca', 'delcevo', 'demirhisar'] as const;
 export type CityId = (typeof CITY_IDS)[number];
 
 /** People living on each map, for the order of the city menu (largest first): the towns in the map's name, 2021 census
@@ -15,7 +15,7 @@ export type CityId = (typeof CITY_IDS)[number];
 export const POPULATION: Record<CityId, number> = {
   skopje: 526502, tetovo: 63176 + 32814, bitola: 69287, prilep: 63308, ohrid: 38818 + 15009, stip: 42000, strumica: 33825,
   kavadarci: 32038, kocani: 24632, gevgelija: 15156 + 5244, golobrdo: 14710, krivapalanka: 13481, delcevo: 13585, svetinikole: 13220, rostuse: 11735 + 872 + 212,
-  negotino: 12488, probistip: 9760, vinica: 8584, berovo: 5850 + 2471, resen: 7904, batinci: 7267, kratovo: 5401,
+  negotino: 12488, probistip: 9760, vinica: 8584, berovo: 5850 + 2471, resen: 7904, demirhisar: 7260, batinci: 7267, kratovo: 5401,
   kamenica: 4368, krusevo: 4104, valandovo: 3671, brod: 3643, demirkapija: 2643, vevcani: 2343, debarca: 4410, dojran: 997 + 413,
   medzitlija: 155, korab: 0, matka: 0,
 };
@@ -1483,6 +1483,88 @@ export const CITIES: Record<CityId, CitySpec> = {
     refillLabel: 'fire.refill.probistip',
     bestRaceKey: 'skopje.bestRace.probistip',
     banners: { fire: 'Пробиштип е спасен!', roll: 'Поздрав од Пробиштип!' },
+  },
+  demirhisar: {
+    id: 'demirhisar', name: 'Демир Хисар', code: '047', icon: './favicon-demirhisar.svg',
+    files: { scene: './demirhisar.json', terrainBin: './demirhisar-terrain.bin', terrainJson: './demirhisar-terrain.json' },
+    sceneBytes: 5.73e6,
+    views: {
+      center: { place: 'demirhisar', ll: [41.22399, 21.20341], d: 650, polar: 0.82, az: 0.3 },
+      dhslepce: { place: 'dhslepce', ll: [41.22678, 21.15080], d: 450, polar: 0.95, az: 0.5 }, // Слепченски манастир above the village
+      dhstrezevo: { ll: [41.12745, 21.17376], d: 2600, polar: 1.0, az: 0.3 }, // Стрежевско Езеро from the south
+      dhcrna: { ll: [41.26000, 21.25000], d: 3500, polar: 1.05, az: -0.6 }, // the Црна's upper valley from Демир Хисар toward Журче
+      dhpelagonija: { place: 'dhkrivo', ll: [41.33679, 21.33171], d: 2600, polar: 1.05, az: 0.4 }, // Кривогаштани and the edge of Пелагонија
+      overview: { ll: [41.26750, 21.30500], d: 26000, polar: 0.72, az: 0 }, // 26 km: the controls' limit
+    },
+    districts: [
+      ['Демир Хисар', 41.22399, 21.20341], ['Слепче', 41.23386, 21.17658, 30], ['Суводол', 41.21064, 21.22088, 30],
+      ['Кутретино', 41.20871, 21.21375, 30], ['Стругово', 41.19926, 21.18072, 30], ['Загориче', 41.18927, 21.19548, 30],
+      ['Утово', 41.18287, 21.19328, 30], ['Обедник', 41.15906, 21.15890, 30], ['Стрежево', 41.13724, 21.18845, 30],
+      ['Лера', 41.10232, 21.17239, 30], ['Рамна', 41.08976, 21.18584, 30], ['Габалавци', 41.13430, 21.24194, 30],
+      ['Црновец', 41.15716, 21.22472, 30], ['Лопатица', 41.15973, 21.25287, 30], ['Лисолај', 41.14873, 21.30147, 30],
+      ['Драгарино', 41.09730, 21.30940, 30], ['Могила', 41.10800, 21.37900, 30], ['Беранци', 41.15954, 21.35898, 30],
+      ['Ивањевци', 41.20560, 21.35835, 30], ['Подино', 41.21913, 21.34449, 30], ['Трновци', 41.25078, 21.32945, 30],
+      ['Чепигово', 41.24791, 21.39447, 30], ['Бела Црква', 41.28019, 21.34563, 30], ['Бучин', 41.27436, 21.31580, 30],
+      ['Пресил', 41.29593, 21.31390, 30], ['Крушеани', 41.31139, 21.34862, 30], ['Кривогаштани', 41.33679, 21.33171, 30],
+      ['Кореница', 41.35657, 21.32542, 30], ['Годивле', 41.36938, 21.31802, 30], ['Подвис', 41.39266, 21.32611, 30],
+      ['Вранче', 41.39347, 21.37283, 30], ['Бело Поле', 41.40980, 21.39774, 30], ['Сарандиново', 41.43529, 21.41203, 30],
+      ['Врбјани', 41.33120, 21.38843, 30], ['Славеј', 41.33835, 21.40585, 30], ['Големо Коњари', 41.34063, 21.43740, 30],
+      ['Журче', 41.28344, 21.23670, 30], ['Прибилци', 41.27179, 21.20123, 30], ['Сладуево', 41.25706, 21.20802, 30],
+      ['Белче', 41.24497, 21.20348, 30], ['Бараково', 41.24982, 21.22900, 30], ['Сопотница', 41.29314, 21.15379, 30],
+      ['Ракитница', 41.31638, 21.18996, 30], ['Бирино', 41.31236, 21.26836, 30], ['Пелагонија', 41.30000, 21.40000, 150],
+    ],
+    labels: [
+      ['Слепченски манастир', 41.22678, 21.15080, 12, 'dhslepce'],
+      ['Добромирски манастир', 41.23864, 21.15068, 12, 'dhdobromir'],
+      ['Журчански манастир', 41.29616, 21.25322, 12, 'dhzurce'],
+      ['Лисолајски манастир', 41.14818, 21.32168, 12, 'dhlisolaj'],
+      ['Пашинорувчански манастир', 41.27140, 21.39017, 12, 'dhpasino'],
+      ['Белополски манастир', 41.41397, 21.41227, 12, 'dhbelopole'],
+      ['Успение на Пресвета Богородица', 41.27272, 21.20441, 10, 'dhuspenie'],
+      ['Стрежевско Езеро', 41.12745, 21.17376, 6],
+      ['Кале', 41.22668, 21.28941, 40, 'dhkale'],
+      ['Бел Камен', 41.11550, 21.20380, 40, 'dhbelkamen'],
+      ['Црна Река', 41.22900, 21.20900, 6, undefined, 'river'],
+    ],
+    route: [
+      ['Демир Хисар', 41.22399, 21.20341, 45, 'demirhisar'],
+      ['Слепченски манастир', 41.22678, 21.15080, 50, 'dhslepce'],
+      ['Сопотница', 41.29314, 21.15379, 50],
+      ['Журчански манастир', 41.29616, 21.25322, 50, 'dhzurce'],
+      ['Кривогаштани', 41.33679, 21.33171, 45, 'dhkrivo'],
+      ['Бело Поле', 41.40980, 21.39774, 45],
+      ['Големо Коњари', 41.34063, 21.43740, 45],
+      ['Пашинорувчански манастир', 41.27140, 21.39017, 50, 'dhpasino'],
+      ['Ивањевци', 41.20560, 21.35835, 45],
+      ['Могила', 41.10800, 21.37900, 45, 'dhmogila'],
+      ['Лисолајски манастир', 41.14818, 21.32168, 50, 'dhlisolaj'],
+      ['Кале', 41.22668, 21.28941, 70, 'dhkale'],
+      ['Габалавци', 41.13430, 21.24194, 50],
+      ['Стрежевско Езеро', 41.12745, 21.17376, 40],
+      ['Обедник', 41.15906, 21.15890, 50],
+      ['Суводол', 41.21064, 21.22088, 45, 'dhsuvodol'],
+      ['Успение на Пресвета Богородица', 41.27272, 21.20441, 45, 'dhuspenie'],
+    ],
+    spots: [
+      ['dh.town', 'Демир Хисар', 41.22399, 21.20341, 70, 'demirhisar'],
+      ['dh.slepce', 'Слепченски манастир', 41.22678, 21.15080, 100, 'dhslepce'],
+      ['dh.strezevo', 'Стрежевско Езеро', 41.12745, 21.17376, 400],
+      ['dh.crna', 'Црна Река', 41.22900, 21.20900, 150],
+      ['dh.pelagonija', 'Пелагонија', 41.33679, 21.33171, 400, 'dhkrivo'],
+    ],
+    gliders: false,
+    buses: false, // no red ЈСП buses: Skopje only
+    terrainExag: 1, // true heights
+    treeThin: { ll: [41.22399, 21.20341], near: 3500, far: 8500, min: 0.1, grow: 1.6 },
+    sparseFar: 1500,
+    // Пелагонија's edge and the Црна's valley: wheat, tobacco and other fields, a few vineyards
+    vineyards: 300, // m above the map's lowest point (575 m)
+    vineShare: 0.05,
+    walker: 'pejo',
+    snowLabel: 'weather.hills',
+    refillLabel: 'fire.refill.demirhisar',
+    bestRaceKey: 'skopje.bestRace.demirhisar',
+    banners: { fire: 'Демир Хисар е спасен!', roll: 'Поздрав од Демир Хисар!' },
   },
   delcevo: {
     id: 'delcevo', name: 'Делчево', code: '033', icon: './favicon-delcevo.svg',
