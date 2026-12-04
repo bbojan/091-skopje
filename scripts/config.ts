@@ -504,6 +504,13 @@ export const CITIES = {
     ],
     terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
   },
+  stobi: {
+    bbox: { s: 41.41, w: 21.42, n: 41.62, e: 22.062 },
+    tiles: [10, 4] as [number, number],
+    files: { raw: 'data/stobi_raw.json', scene: 'public/stobi.json', terrainBin: 'public/stobi-terrain.bin', terrainJson: 'public/stobi-terrain.json', overture: 'data/stobi_overture.json' },
+    cut: [{ s: 41.41, w: 21.85, n: 41.462, e: 22.062 }], // Кавадарци's map
+    terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
+  },
 } satisfies Record<string, { bbox: Box; tiles: [number, number]; files: CityFiles; terrain: TerrainSpec; cut?: Box[] }>;
 
 export type CityName = keyof typeof CITIES;

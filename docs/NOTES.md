@@ -1123,6 +1123,20 @@ day/night) and fun (airplane, ring race). Tagline: „Го добивме 091 С
    Not checked: the F-15, firefighting and the race in play, the walking cards, switching memory, phones (the scene is
    large), the Skopje pixel check (no shared code changed).
 
+67. **043 Стоби** (2026-12-04, on `develop`, not released; 25th in the build order):
+   Стоби (docs/TOWNS_TODO.md, 25; a working name): the box 41.41–41.62 N, 21.42–22.062 E, 20 m cells, 121–1614 m;
+   Кавадарци's corner (41.41–41.462 N, 21.85–22.062 E) `cut`; edge to edge with Велес (n), Брод (w), Прилеп, Демир Хисар and
+   Мариово (s), Кавадарци (s, e of 21.85) and Неготино (e). Raw OSM from macedonia.osm.pbf (`pbf2overpass.py`); after the
+   cut 1,096 OSM buildings and 1,548 roads, Overture adds 9,012 Microsoft outlines. The Вардар past Градско and Стоби, a
+   line only in OSM, is widened into water (`waterLines`, four ways, 24 m) and is the refill; the Црна's line runs on into
+   Кавадарци's map and is left out. Many vineyards (`vineShare` 0.4: northern Тиквеш); no `treeLine`. Стоби's ruins and
+   its theatre are labelled only (OSM outlines; no hand-built models yet: Хераклеа's theatre in src/bitola.ts could serve).
+   Views of Стоби, the Вардар, Росоман and Азот; 17 race rings; four walking cards (src/i18n-towns25.ts). `POPULATION` 0
+   (a working name). Badge 043 (the plan; to be confirmed). Favicon: the theatre's rows and two columns over the Вардар.
+   Checked: typecheck, build, the map in the browser (no console errors; views rendered with frames stepped by hand).
+   Not checked: the F-15, firefighting and the race in play, the walking cards, switching memory, the Skopje pixel check
+   (no shared code changed).
+
 ## Country view (Nov 2026)
 
 - **What:** Macedonia, first in the city menu (a tile as tall as four cities, `.country-tile`), shows the whole country with every map's zone (`src/zones.ts`,
@@ -1413,6 +1427,7 @@ All saved settings are `localStorage` keys starting with `skopje.`, read once at
 | Best race time in Новаци | `skopje.bestRace.novaci` | none |
 | Best race time in Скопска Црна Гора | `skopje.bestRace.crnagora` | none |
 | Best race time in Ново Село | `skopje.bestRace.novoselo` | none |
+| Best race time in Стоби | `skopje.bestRace.stobi` | none |
 
 The camera is not in storage: it is in the address bar (`#@lat,lon,distance,tilt°,heading°` or
 a view name), so a reload or a shared link restores it; without a hash the map opens on Плоштад.

@@ -691,6 +691,31 @@ const PREP: Record<CityName, CityPrep> = {
     maxLevels: 8,
     buildingTags: {},
   },
+  stobi: {
+    old: null,
+    square: [41.57677, 21.94586], // the middle of Градско, the municipality's seat (a village: OSM has no square)
+    landmarks: {},
+    models: {},
+    placeNames: {},
+    placeIds: { stsite: 209092691, sttheatre: 226161294, stprisad: 496314253, stnikodin: 892437330, stkoneski: 1054395729 },
+    placeNodes: {
+      stobi: 5001556395, strosoman: 504080031, stdolneni: 413883903, stnebregovo: 1812951792, stkaveno: 2012218707,
+      stklepa: 5812784177, stpalikura: 1806976789, stcicevo: 1793370646, stizvor: 414714614, stslepce: 413995477,
+    },
+    nodeLL: {
+      5001556395: [41.57677, 21.94586], 504080031: [41.51652, 21.94230], 413883903: [41.42390, 21.45449], // Градско, Росоман, Долнени
+      1812951792: [41.45012, 21.55818], 2012218707: [41.45309, 21.60774], 5812784177: [41.57034, 21.81445], // Небрегово, Ќавено (1445 m), Клепа (1149 m)
+      1806976789: [41.53690, 21.97564], 1793370646: [41.55354, 21.86242], 414714614: [41.55498, 21.69758], // Паликура, Горно Чичево, Извор
+      413995477: [41.50004, 21.45335], // Слепче
+    },
+    // the Вардар past Стоби, a line only in OSM: widened for refilling (the Црна's line runs into Кавадарци's map: left out)
+    waterLines: [[17940861, 12], [907308897, 12], [17940546, 12], [867126711, 12]],
+    tall: [],
+    mid: [],
+    squareBonus: false,
+    maxLevels: 4,
+    buildingTags: {},
+  },
   novoselo: {
     old: null,
     square: [41.41263, 22.88356], // the middle of Ново Село (a village: OSM has no square)

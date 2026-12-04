@@ -5,7 +5,7 @@ import type { Key } from './i18n.ts';
 import type { Vec3 } from './types.ts';
 import type { TreeThin } from './city.ts';
 
-export const CITY_IDS = ['skopje', 'kavadarci', 'rostuse', 'ohrid', 'bitola', 'krusevo', 'prilep', 'dojran', 'berovo', 'tetovo', 'resen', 'brod', 'kamenica', 'kocani', 'medzitlija', 'golobrdo', 'kratovo', 'negotino', 'stip', 'strumica', 'vevcani', 'batinci', 'matka', 'demirkapija', 'valandovo', 'vinica', 'korab', 'probistip', 'gevgelija', 'krivapalanka', 'svetinikole', 'debarca', 'delcevo', 'demirhisar', 'radovis', 'novaci', 'crnagora', 'novoselo'] as const;
+export const CITY_IDS = ['skopje', 'kavadarci', 'rostuse', 'ohrid', 'bitola', 'krusevo', 'prilep', 'dojran', 'berovo', 'tetovo', 'resen', 'brod', 'kamenica', 'kocani', 'medzitlija', 'golobrdo', 'kratovo', 'negotino', 'stip', 'strumica', 'vevcani', 'batinci', 'matka', 'demirkapija', 'valandovo', 'vinica', 'korab', 'probistip', 'gevgelija', 'krivapalanka', 'svetinikole', 'debarca', 'delcevo', 'demirhisar', 'radovis', 'novaci', 'crnagora', 'novoselo', 'stobi'] as const;
 export type CityId = (typeof CITY_IDS)[number];
 
 /** People living on each map, for the order of the city menu (largest first): the towns in the map's name, 2021 census
@@ -17,7 +17,7 @@ export const POPULATION: Record<CityId, number> = {
   kavadarci: 32038, kocani: 24632, radovis: 16690, gevgelija: 15156 + 5244, golobrdo: 14710, krivapalanka: 13481, delcevo: 13585, svetinikole: 13220, rostuse: 11735 + 872 + 212,
   negotino: 12488, probistip: 9760, vinica: 8584, berovo: 5850 + 2471, resen: 7904, demirhisar: 7260, batinci: 7267, kratovo: 5401,
   kamenica: 4368, krusevo: 4104, valandovo: 3671, brod: 3643, demirkapija: 2643, vevcani: 2343, debarca: 4410, dojran: 997 + 413,
-  medzitlija: 155, korab: 0, matka: 0, novaci: 0, crnagora: 0, novoselo: 0,
+  medzitlija: 155, korab: 0, matka: 0, novaci: 0, crnagora: 0, novoselo: 0, stobi: 0,
 };
 /** The city menu's order (the owner's rule, 2026-11-28): these first, in this order; then the rest by POPULATION,
  *  the most people first; MENU_LAST at the very bottom. */
@@ -1483,6 +1483,85 @@ export const CITIES: Record<CityId, CitySpec> = {
     refillLabel: 'fire.refill.probistip',
     bestRaceKey: 'skopje.bestRace.probistip',
     banners: { fire: 'Пробиштип е спасен!', roll: 'Поздрав од Пробиштип!' },
+  },
+  stobi: {
+    id: 'stobi', name: 'Стоби', code: '043', icon: './favicon-stobi.svg',
+    files: { scene: './stobi.json', terrainBin: './stobi-terrain.bin', terrainJson: './stobi-terrain.json' },
+    sceneBytes: 2.82e6,
+    views: {
+      center: { place: 'stobi', ll: [41.57677, 21.94586], d: 650, polar: 0.82, az: 0.3 },
+      ststobi: { place: 'stsite', ll: [41.55206, 21.97426], d: 900, polar: 0.95, az: 0.4 }, // Стоби's ruins between the Вардар and the Црна
+      stvardar: { ll: [41.57000, 21.96000], d: 2500, polar: 1.0, az: -0.4 }, // the Вардар past Градско and Стоби
+      strosoman: { place: 'strosoman', ll: [41.51652, 21.94230], d: 1800, polar: 1.0, az: 0.2 }, // Росоман among its vineyards
+      stazot: { place: 'stnebregovo', ll: [41.45012, 21.55818], d: 3500, polar: 1.05, az: 0.6 }, // Небрегово and Азот's hills toward Ќавено
+      overview: { ll: [41.51500, 21.74000], d: 26000, polar: 0.72, az: 0 }, // 26 km: the controls' limit
+    },
+    districts: [
+      ['Градско', 41.57677, 21.94586], ['Росоман', 41.51652, 21.94230, 30], ['Паликура', 41.53690, 21.97564, 30], ['Рибарци', 41.50913, 21.96190, 30],
+      ['Уланци', 41.58791, 21.94407, 30], ['Виничани', 41.60080, 21.89697, 30], ['Водоврати', 41.58209, 21.87789, 30], ['Горно Чичево', 41.55354, 21.86242, 30],
+      ['Долно Чичево', 41.54836, 21.87622, 30], ['Крушевица', 41.53327, 21.88396, 30], ['Сирково', 41.50590, 21.89015, 30], ['Камен Дол', 41.47908, 21.89243, 30],
+      ['Трстеник', 41.47453, 21.91889, 30], ['Манастирец', 41.48763, 21.94390, 30], ['Мрзен Ораовец', 41.48329, 21.85404, 30], ['Курија', 41.52689, 22.01423, 30],
+      ['Сопот', 41.49074, 22.02407, 30], ['Марена', 41.46879, 22.02728, 30], ['Џидимирци', 41.54966, 22.05882, 30], ['Подлес', 41.52817, 21.81951, 30],
+      ['Крајници', 41.57014, 21.77883, 30], ['Војница', 41.60360, 21.74976, 30], ['Долно Врановци', 41.58850, 21.70515, 30], ['Стари Град', 41.58136, 21.66533, 30],
+      ['Мартолци', 41.56696, 21.65280, 30], ['Извор', 41.55498, 21.69758, 30], ['Поменово', 41.51656, 21.67137, 30], ['Смиловци', 41.49246, 21.69371, 30],
+      ['Степанци', 41.49493, 21.65117, 30], ['Владиловци', 41.51781, 21.73992, 30], ['Никодин', 41.44301, 21.73051, 30], ['Ракле', 41.42142, 21.75057, 30],
+      ['Фариш', 41.45389, 21.80047, 30], ['Мрамор', 41.42074, 21.81692, 30], ['Раец', 41.42479, 21.84777, 30], ['Ново Село', 41.60328, 21.64813, 30],
+      ['Крива Круша', 41.60031, 21.62300, 30], ['Плевење', 41.57678, 21.61650, 30], ['Теово', 41.57898, 21.57184, 30], ['Согле', 41.59126, 21.55261, 30],
+      ['Бистрица', 41.61690, 21.51655, 30], ['Богомила', 41.59328, 21.47170, 30], ['Мокрени', 41.54853, 21.50275, 30], ['Ораов Дол', 41.52813, 21.53237, 30],
+      ['Габровник', 41.52543, 21.49469, 30], ['Гостиражни', 41.55402, 21.43084, 30], ['Слепче', 41.50004, 21.45335, 30], ['Браилово', 41.47672, 21.45952, 30],
+      ['Десово', 41.46107, 21.48923, 30], ['Дреновци', 41.46886, 21.54361, 30], ['Небрегово', 41.45012, 21.55818, 30], ['Дупјачани', 41.44074, 21.52220, 30],
+      ['Забрчани', 41.42804, 21.49746, 30], ['Долнени', 41.42390, 21.45449, 30], ['Горно Село', 41.42014, 21.53342, 30], ['Присад', 41.41606, 21.60609, 30],
+      ['Сенокос', 41.41420, 21.46984, 30], ['Мало Мраморани', 41.41360, 21.48693, 30], ['Азот', 41.52000, 21.62000, 150],
+    ],
+    labels: [
+      ['Стоби', 41.55206, 21.97426, 8, 'stsite'],
+      ['Антички театар', 41.55151, 21.97450, 6, 'sttheatre'],
+      ['Присадски манастир', 41.42864, 21.62030, 12, 'stprisad'],
+      ['Никодински манастир', 41.43825, 21.74316, 12, 'stnikodin'],
+      ['Спомен-дом на Блаже Конески', 41.44931, 21.55841, 8, 'stkoneski'],
+      ['Ќавено', 41.45309, 21.60774, 40, 'stkaveno'],
+      ['Клепа', 41.57034, 21.81445, 40, 'stklepa'],
+      ['Вардар', 41.58500, 21.94000, 6, undefined, 'river'],
+      ['Црна Река', 41.47000, 21.93500, 6, undefined, 'river'],
+    ],
+    route: [
+      ['Градско', 41.57677, 21.94586, 45, 'stobi'],
+      ['Стоби', 41.55206, 21.97426, 45, 'stsite'],
+      ['Паликура', 41.53690, 21.97564, 45, 'stpalikura'],
+      ['Курија', 41.52689, 22.01423, 45],
+      ['Росоман', 41.51652, 21.94230, 45, 'strosoman'],
+      ['Манастирец', 41.48763, 21.94390, 45],
+      ['Мрзен Ораовец', 41.48329, 21.85404, 45],
+      ['Никодински манастир', 41.43825, 21.74316, 50, 'stnikodin'],
+      ['Присадски манастир', 41.42864, 21.62030, 50, 'stprisad'],
+      ['Ќавено', 41.45309, 21.60774, 70, 'stkaveno'],
+      ['Небрегово', 41.45012, 21.55818, 45, 'stnebregovo'],
+      ['Долнени', 41.42390, 21.45449, 45, 'stdolneni'],
+      ['Слепче', 41.50004, 21.45335, 45, 'stslepce'],
+      ['Теово', 41.57898, 21.57184, 45],
+      ['Извор', 41.55498, 21.69758, 45, 'stizvor'],
+      ['Клепа', 41.57034, 21.81445, 70, 'stklepa'],
+      ['Горно Чичево', 41.55354, 21.86242, 45, 'stcicevo'],
+    ],
+    spots: [
+      ['st.gradsko', 'Градско', 41.57677, 21.94586, 70, 'stobi'],
+      ['st.stobi', 'Стоби', 41.55206, 21.97426, 150, 'stsite'],
+      ['st.rosoman', 'Росоман', 41.51652, 21.94230, 150, 'strosoman'],
+      ['st.nebregovo', 'Небрегово', 41.45012, 21.55818, 100, 'stnebregovo'],
+    ],
+    gliders: false,
+    buses: false, // no red ЈСП buses: Skopje only
+    terrainExag: 1, // true heights
+    treeThin: { ll: [41.57677, 21.94586], near: 3500, far: 8500, min: 0.1, grow: 1.6 },
+    sparseFar: 1500,
+    // Тиквеш's north: vineyards round Росоман and along the Вардар
+    vineyards: 250, // m above the map's lowest point (121 m)
+    vineShare: 0.4,
+    walker: 'pejo',
+    snowLabel: 'weather.hills',
+    refillLabel: 'fire.refill.stobi',
+    bestRaceKey: 'skopje.bestRace.stobi',
+    banners: { fire: 'Стоби е спасен!', roll: 'Поздрав од Стоби!' },
   },
   novoselo: {
     id: 'novoselo', name: 'Ново Село', code: '034', icon: './favicon-novoselo.svg',
