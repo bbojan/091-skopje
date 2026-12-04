@@ -455,6 +455,18 @@ export const CITIES = {
     ],
     terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
   },
+  // Новаци (docs/TOWNS_TODO.md, 34; a working name): the Pelagonian plain south-east of Битола with Новаци, Бач, Добромири,
+  // Паралово, the Црна's lower plain before the gorge, Нице's north slopes past the Greek border. Edge to edge with Битола
+  // and Демир Хисар (w), Прилеп (n), the planned Мариово (e); Меџитлија's south-east strip cut
+  novaci: {
+    bbox: { s: 40.85, w: 21.40, n: 41.31, e: 21.63 },
+    tiles: [4, 8] as [number, number],
+    files: { raw: 'data/novaci_raw.json', scene: 'public/novaci.json', terrainBin: 'public/novaci-terrain.bin', terrainJson: 'public/novaci-terrain.json', overture: 'data/novaci_overture.json' },
+    cut: [
+      { s: 40.85, w: 21.40, n: 40.955, e: 21.47 }, // Меџитлија's map
+    ],
+    terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
+  },
 } satisfies Record<string, { bbox: Box; tiles: [number, number]; files: CityFiles; terrain: TerrainSpec; cut?: Box[] }>;
 
 export type CityName = keyof typeof CITIES;

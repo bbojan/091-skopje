@@ -1074,6 +1074,24 @@ day/night) and fun (airplane, ring race). Tagline: „Го добивме 091 С
    Checked: typecheck, build, the map in the browser (the town; no console errors). Not checked: the F-15, firefighting
    and the race in play, the walking cards, switching memory, the Skopje pixel check (no shared code changed).
 
+64. **047 Новаци** (2026-12-04, on `develop`, not released; 22th in the build order):
+   Новаци (docs/TOWNS_TODO.md, 34; a working name): the box 40.85–41.31 N, 21.40–21.63 E (19.3 × 51.2 km), 20 m cells,
+   534–1514 m, Меџитлија's south-east strip (40.85–40.955 N, 21.40–21.47 E) `cut`; edge to edge with Битола and Демир Хисар
+   (w), Прилеп (n), the planned Мариово (e). Raw OSM from macedonia.osm.pbf and greece.osm.pbf (`pbf2overpass.py`, 3.5 min
+   for the Greek extract): 1,921 buildings, 3,782 roads; Overture adds 15,734 Microsoft outlines. Villages only: no `mid`
+   zone, at most 4 storeys. **ТЕЦ Битола's chimneys:** OSM draws them as `building=yes` + `man_made=chimney` outlines of
+   about 19 m with `height` 250, which the generic buildings made 81-storey towers; they are now `models` (`nvchimney1`,
+   `nvchimney2`) built by src/novaci.ts as tapered concrete shafts with a sooty top and two galleries (taper and bands
+   guessed, no photos). **Skopje's pixels:** `createNovaci` first ran before `createSkopje` in `createLandmarks()` and moved
+   83 px of Skopje's centre view (old against new; new against new 0): Skopje's galleons and Кула АЕК are built in
+   `createSkopje`, so any model file created before it now shifts their draw order. After it: 0 on six views, 1–2 px on
+   the overviews (the gondola). New model files go after `createSkopje`. Суводолско Езеро (0.44 km²) is the refill.
+   Fields on the farm mask (Пелагонија), few vineyards. Views of ТЕЦ Битола, Суводолско Езеро, the Црна at Брод and the
+   plain at Тополчани; 17 race rings; four walking cards (src/i18n-towns22.ts). `POPULATION` 0 (no town in the name, as
+   Матка and Кораб). Badge 047 and the name: the plan, to be confirmed. Favicon: the two chimneys over the fields.
+   Checked: typecheck, build, the map in the browser (ТЕЦ Битола close up; no console errors), the Skopje pixel check.
+   Not checked: the F-15, firefighting and the race in play, the walking cards, switching memory.
+
 ## Country view (Nov 2026)
 
 - **What:** Macedonia, first in the city menu (a tile as tall as four cities, `.country-tile`), shows the whole country with every map's zone (`src/zones.ts`,
@@ -1361,6 +1379,7 @@ All saved settings are `localStorage` keys starting with `skopje.`, read once at
 | Best race time in Делчево | `skopje.bestRace.delcevo` | none |
 | Best race time in Демир Хисар | `skopje.bestRace.demirhisar` | none |
 | Best race time in Радовиш | `skopje.bestRace.radovis` | none |
+| Best race time in Новаци | `skopje.bestRace.novaci` | none |
 
 The camera is not in storage: it is in the address bar (`#@lat,lon,distance,tilt°,heading°` or
 a view name), so a reload or a shared link restores it; without a hash the map opens on Плоштад.

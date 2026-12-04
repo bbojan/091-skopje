@@ -9,7 +9,7 @@ and 043 Демир Капија (developer Ристе Самарџиев). **Bui
 `city-valandovo`, developer Филип Калковалиев), 033 Виница (2026-11-28, branch `claude/city-vinica-3fcf8e`),
 042 Кораб (2026-11-28, branch `claude/city-korab-3dbf80`; badge and name unconfirmed), 032 Пробиштип (2026-11-28, branch
 `claude/city-probistip-e002cd`), 034 Гевгелија, Богданци (2026-11-28, branch `claude/city-gevgelija-bbf1a8`), 031 Крива Паланка
-(2026-11-28, branch `claude/city-krivapalanka-10d12c`), 032 Свети Николе (2026-12-04, on `develop`), 046 Славна Дебарца (2026-12-04, on `develop`), 033 Делчево (2026-12-04, on `develop`), 047 Демир Хисар (2026-12-04, on `develop`), 032 Радовиш (2026-12-04, on `develop`).
+(2026-11-28, branch `claude/city-krivapalanka-10d12c`), 032 Свети Николе (2026-12-04, on `develop`), 046 Славна Дебарца (2026-12-04, on `develop`), 033 Делчево (2026-12-04, on `develop`), 047 Демир Хисар (2026-12-04, on `develop`), 032 Радовиш (2026-12-04, on `develop`), 047 Новаци (2026-12-04, on `develop`).
 Details in the first table below.
 
 ![Map extents: done (solid, ✓) and to do (dashed)](towns-map.png)
@@ -25,7 +25,7 @@ opens through the dev server. With `npm run dev` running:
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --window-size=1640,1330 --virtual-time-budget=8000 --screenshot=docs/towns-map.png http://localhost:5173/scripts/towns-map.html
 ```
 
-**To do: 20 new maps, 8 of them left** (Кочани, Меџитлија, Кратово, Штип, Струмица, Неготино, Демир Капија, Голо Брдо, Валандово, Виница, Кораб, Пробиштип, Гевгелија and Крива Паланка, Свети Николе, Славна Дебарца, Делчево, Демир Хисар, Радовиш built since; 35 maps finished on 2026-12-04), all edge to edge, no overlaps, the whole country covered. Largest first (km², official
+**To do: 20 new maps, 7 of them left** (Кочани, Меџитлија, Кратово, Штип, Струмица, Неготино, Демир Капија, Голо Брдо, Валандово, Виница, Кораб, Пробиштип, Гевгелија and Крива Паланка, Свети Николе, Славна Дебарца, Делчево, Демир Хисар, Радовиш, Новаци built since; 36 maps finished on 2026-12-04), all edge to edge, no overlaps, the whole country covered. Largest first (km², official
 towns on it):
 
 | Map | ~km² | Towns | | Map | ~km² | Towns |
@@ -37,7 +37,7 @@ towns on it):
 | Стоби* | 1150 | — | | ~~Гевгелија~~ built | 510 | Гевгелија, Богданци |
 | Ново Село* | 1060 | — | | ~~Валандово~~ built | 410 | Валандово |
 | Скопска Црна Гора* | 1010 | — | | ~~Пробиштип~~ built | 380 | Пробиштип |
-| Новаци* | 970 | — | | ~~Неготино~~ built | 370 | Неготино |
+| ~~Новаци*~~ built | 970 | — | | ~~Неготино~~ built | 370 | Неготино |
 | ~~Радовиш~~ built | 900 | Радовиш | | ~~Кораб*~~ built | 370 | — |
 | ~~Штип~~ built | 820 | Штип | | ~~Виница~~ built | 340 | Виница |
 | ~~Демир Капија~~ built | 820 | Демир Капија | | ~~Голо Брдо*~~ built | 280 | — |
@@ -130,7 +130,7 @@ its own.
 | Голо Брдо ✓ | 096 | 046 | 046 | shares 046; built 2026-11-25 (code and name unconfirmed, chosen during the unattended build) |
 | Битола ✓ | **097** | 047 | **097** | as now |
 | Демир Хисар ✓ | 097 | 047 | 047 | shares 047; built 2026-12-04 |
-| Новаци | 097 | 047 | 047 | shares 047 |
+| Новаци ✓ | 097 | 047 | 047 | shares 047; built 2026-12-04 |
 | Меџитлија ✓ | 097 | 047 | 047 | shares 047; built 2026-11-24 |
 | Прилеп ✓ | **098** | 048 | **098** | changed 2026-11-23 (was 048) |
 | Крушево ✓ | 098 | 048 | **048** | changed 2026-11-23 (was 098) |
@@ -192,7 +192,7 @@ bigger than its area suggests (dense villages: Тетово is 1100 km² and 16 
 | 28 | Велес | 1540 | Велес | 15 |
 | 29 | Куманово | 1620 | Куманово | 6 |
 
-\* working names. Next to build: the first row not struck through (Новаци, 2026-12-04). The country view's
+\* working names. Next to build: the first row not struck through (Скопска Црна Гора, 2026-12-04). The country view's
 „Наскоро“ list (click the Македонија card) shows the planned maps in this order, sorted by the area of their zones in
 `src/zones.ts`.
 
@@ -202,7 +202,7 @@ Geofabrik extracts with `pbf2overpass.py` on the zone's box; ids `svetinikole`, 
 `data/greece.osm.pbf`, and the z15 terrain tiles of every zone in `data/terrarium`. A worker uses the raw file when its
 bbox and cuts match the zone, otherwise rebuilds it (NOTES.md item 58).
 
-## Finished (35 maps: 23 on the site, 12 on `develop` not released yet)
+## Finished (36 maps: 23 on the site, 13 on `develop` not released yet)
 
 | Map | Also on it | `?city=` | bbox (s, w, n, e) |
 |---|---|---|---|
@@ -234,6 +234,7 @@ bbox and cuts match the zone, otherwise rebuilds it (NOTES.md item 58).
 | 033 Делчево (not released yet) | Звегор, Габрово, Разловци, Лошана, Голак, Малешевски Планини | `delcevo` | 41.65, 22.71, 42.10, 23.045 (an L: Берово's and Радовиш's corner cut, the e edge stepping along the Bulgarian border) |
 | 047 Демир Хисар (not released yet) | Слепче, Стрежевско Езеро, Могила, Кривогаштани, the Црна's upper valley, the east edge of Пелагонија | `demirhisar` | 41.085, 21.12, 41.45, 21.49 (an outline: Ресен's corner, Крушево's map, the planned Стоби and Новаци cut) |
 | 032 Радовиш (not released yet) | Радовишко Поле, Бучим and Тополничко Езеро, Плачковица with Лисец, Смиланци | `radovis` | 41.60, 22.32, 41.80, 22.82 (Делчево's corner cut) |
+| 047 Новаци (not released yet) | Добромири, Паралово, Бач, ТЕЦ Битола (its chimneys hand-built), Суводолско Езеро, the Црна, the slopes past the Greek border | `novaci` | 40.85, 21.40, 41.31, 21.63 (Меџитлија's south-east strip cut) |
 
 ## Planned maps
 
@@ -700,7 +701,7 @@ to Демир Хисар (11), the strip above Прилеп to Стоби (25), 
   Its rectangle would be 42.055–42.30 N, 20.72–21.525 E. Check the border crossing at Блаце when it is built.
 - **Landmarks:** Св. Никола at Кучевиште, Скопска Црна Гора's villages, the Блаце crossing.
 
-### 34. Новаци (name open)
+### 34. 047 Новаци ✓ built (2026-12-04, on `develop`, not released)
 
 - **On it:** the Pelagonian plain south-east of Битола: Новаци, Бач, Добромири, Паралово, the Црна's lower plain
   before the gorge; Нидже's north slopes at the Greek border.

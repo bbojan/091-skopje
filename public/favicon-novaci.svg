@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Новаци: ТЕЦ Битола's two tall chimneys over the flat fields of Пелагонија -->
+  <rect x="3" y="3" width="94" height="94" rx="14" fill="#f4ede0" stroke="#7a1f1a" stroke-width="6"/>
+  <g fill="#7a1f1a"><path d="M34 70 L37 16 L43 16 L46 70 Z"/><path d="M56 70 L59 22 L65 22 L68 70 Z"/></g>
+  <g fill="#1f2a44"><rect x="36" y="22" width="8" height="3"/><rect x="58" y="28" width="8" height="3"/></g>
+  <g fill="none" stroke="#1f2a44" stroke-width="4" stroke-linecap="round"><path d="M8 74 L92 74"/><path d="M10 83 L90 83"/><path d="M14 91 L86 91"/></g>
+</svg>

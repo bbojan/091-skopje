@@ -5,7 +5,7 @@ import type { Key } from './i18n.ts';
 import type { Vec3 } from './types.ts';
 import type { TreeThin } from './city.ts';
 
-export const CITY_IDS = ['skopje', 'kavadarci', 'rostuse', 'ohrid', 'bitola', 'krusevo', 'prilep', 'dojran', 'berovo', 'tetovo', 'resen', 'brod', 'kamenica', 'kocani', 'medzitlija', 'golobrdo', 'kratovo', 'negotino', 'stip', 'strumica', 'vevcani', 'batinci', 'matka', 'demirkapija', 'valandovo', 'vinica', 'korab', 'probistip', 'gevgelija', 'krivapalanka', 'svetinikole', 'debarca', 'delcevo', 'demirhisar', 'radovis'] as const;
+export const CITY_IDS = ['skopje', 'kavadarci', 'rostuse', 'ohrid', 'bitola', 'krusevo', 'prilep', 'dojran', 'berovo', 'tetovo', 'resen', 'brod', 'kamenica', 'kocani', 'medzitlija', 'golobrdo', 'kratovo', 'negotino', 'stip', 'strumica', 'vevcani', 'batinci', 'matka', 'demirkapija', 'valandovo', 'vinica', 'korab', 'probistip', 'gevgelija', 'krivapalanka', 'svetinikole', 'debarca', 'delcevo', 'demirhisar', 'radovis', 'novaci'] as const;
 export type CityId = (typeof CITY_IDS)[number];
 
 /** People living on each map, for the order of the city menu (largest first): the towns in the map's name, 2021 census
@@ -17,7 +17,7 @@ export const POPULATION: Record<CityId, number> = {
   kavadarci: 32038, kocani: 24632, radovis: 16690, gevgelija: 15156 + 5244, golobrdo: 14710, krivapalanka: 13481, delcevo: 13585, svetinikole: 13220, rostuse: 11735 + 872 + 212,
   negotino: 12488, probistip: 9760, vinica: 8584, berovo: 5850 + 2471, resen: 7904, demirhisar: 7260, batinci: 7267, kratovo: 5401,
   kamenica: 4368, krusevo: 4104, valandovo: 3671, brod: 3643, demirkapija: 2643, vevcani: 2343, debarca: 4410, dojran: 997 + 413,
-  medzitlija: 155, korab: 0, matka: 0,
+  medzitlija: 155, korab: 0, matka: 0, novaci: 0,
 };
 /** The city menu's order (the owner's rule, 2026-11-28): these first, in this order; then the rest by POPULATION,
  *  the most people first; MENU_LAST at the very bottom. */
@@ -1483,6 +1483,94 @@ export const CITIES: Record<CityId, CitySpec> = {
     refillLabel: 'fire.refill.probistip',
     bestRaceKey: 'skopje.bestRace.probistip',
     banners: { fire: 'Пробиштип е спасен!', roll: 'Поздрав од Пробиштип!' },
+  },
+  novaci: {
+    id: 'novaci', name: 'Новаци', code: '047', icon: './favicon-novaci.svg',
+    files: { scene: './novaci.json', terrainBin: './novaci-terrain.bin', terrainJson: './novaci-terrain.json' },
+    sceneBytes: 4.15e6,
+    views: {
+      center: { place: 'novaci', ll: [41.04177, 21.45780], d: 650, polar: 0.82, az: 0.3 },
+      nvtec: { ll: [41.05840, 21.48420], d: 1400, polar: 0.95, az: 0.6 }, // ТЕЦ Битола's chimneys and the Суводол mine
+      nvsuvodol: { place: 'nvsuvodol', ll: [41.06936, 21.54852], d: 1500, polar: 1.0, az: 0.3 }, // Суводолско Езеро
+      nvcrna: { place: 'nvbrod', ll: [40.95077, 21.56206], d: 2600, polar: 1.05, az: -0.4 }, // the Црна at Брод
+      nvpelagonija: { place: 'nvtopolcani', ll: [41.22765, 21.43087], d: 3500, polar: 1.05, az: 0.2 }, // the plain round Тополчани
+      overview: { ll: [41.08000, 21.51500], d: 26000, polar: 0.72, az: 0 }, // 26 km: the controls' limit
+    },
+    districts: [
+      ['Новаци', 41.04177, 21.45780], ['Добромири', 41.07039, 21.45552, 30], ['Трн', 41.07208, 21.41196, 30],
+      ['Логоварди', 41.03117, 21.40905, 30], ['Рибарци', 41.01750, 21.46848, 30], ['Гнеотино', 40.98418, 21.48538, 30],
+      ['Оптичари', 40.98928, 21.42043, 30], ['Средно Егри', 40.95878, 21.46191, 30], ['Бач', 40.93170, 21.55762, 30],
+      ['Гермијан', 40.91740, 21.53092, 30], ['Живојно', 40.90618, 21.59551, 30], ['Брод', 40.95077, 21.56206, 30],
+      ['Велесело', 40.97228, 21.56082, 30], ['Добровени', 40.94960, 21.60122, 30], ['Тепавци', 40.99332, 21.56003, 30],
+      ['Гнилеш', 41.01351, 21.58537, 30], ['Полог', 41.00855, 21.61592, 30], ['Паралово', 41.04215, 21.55357, 30],
+      ['Грумази', 41.04388, 21.58438, 30], ['Долно Орехово', 41.06424, 21.56184, 30], ['Мегленци', 41.08042, 21.52676, 30],
+      ['Арматуш', 41.09758, 21.52503, 30], ['Горно Агларци', 41.08469, 21.47620, 30], ['Далбеговци', 41.10900, 21.47363, 30],
+      ['Дедебалци', 41.11578, 21.48422, 30], ['Радобор', 41.11793, 21.44161, 30], ['Маково', 41.11874, 21.61032, 30],
+      ['Црничани', 41.12470, 21.53954, 30], ['Путурус', 41.13471, 21.52960, 30], ['Трап', 41.13163, 21.47093, 30],
+      ['Будаково', 41.13913, 21.47620, 30], ['Долна Чарлија', 41.14066, 21.43810, 30], ['Орле', 41.14711, 21.61336, 30],
+      ['Мојно', 41.14982, 21.56576, 30], ['Алинци', 41.15165, 21.50530, 30], ['Мусинци', 41.16643, 21.53660, 30],
+      ['Добрушево', 41.16725, 21.48118, 30], ['Вашарејца', 41.17286, 21.40698, 30], ['Ношпал', 41.18243, 21.45097, 30],
+      ['Лопатица', 41.18280, 21.59593, 30], ['Подмол', 41.19984, 21.56378, 30], ['Клепач', 41.20444, 21.45941, 30],
+      ['Канатларци', 41.21106, 21.50387, 30], ['Тополчани', 41.22765, 21.43087, 30], ['Марул', 41.23017, 21.54914, 30],
+      ['Бонче', 41.22931, 21.59899, 30], ['Загорани', 41.26286, 21.43209, 30], ['Мало Рувци', 41.26252, 21.51505, 30],
+      ['Чумово', 41.28237, 21.56947, 30], ['Волково', 41.30153, 21.56794, 30], ['Галичани', 41.30756, 21.48391, 30],
+      ['Пелагонија', 41.15000, 21.48000, 150],
+    ],
+    labels: [
+      ['ТЕЦ „Битола“', 41.05840, 21.48420, 30],
+      ['Суводолско Езеро', 41.06936, 21.54852, 6, 'nvsuvodol'],
+      ['Суводолски манастир', 41.07451, 21.53974, 12, 'nvsuvodolmon'],
+      ['Новачки манастир', 41.04488, 21.43864, 12, 'nvnovacimon'],
+      ['Писокалски манастир', 41.24868, 21.60794, 12, 'nvpisokal'],
+      ['Загорански манастир', 41.25905, 21.42342, 12, 'nvzagorani'],
+      ['Волковско Езеро', 41.29623, 21.56567, 6, 'nvvolkovo'],
+      ['Марков Ѕид', 41.29939, 21.58964, 10, 'nvmarkov'],
+      ['Пелагон', 41.20789, 21.61622, 10, 'nvpelagon'],
+      ['Братска гробница', 41.20462, 21.45727, 8, 'nvbratska'],
+      ['Џаула', 41.04889, 21.60389, 40, 'nvdzaula'],
+      ['Висока', 41.20796, 21.61629, 40, 'nvvisoka'],
+      ['Коњарник', 41.29804, 21.60730, 40, 'nvkonjarnik'],
+      ['Црна Река', 40.97000, 21.55000, 6, undefined, 'river'],
+      ['Црна Река', 41.13000, 21.45000, 6, undefined, 'river'],
+    ],
+    route: [
+      ['Новаци', 41.04177, 21.45780, 45, 'novaci'],
+      ['ТЕЦ „Битола“', 41.05300, 21.48420, 60],
+      ['Суводолско Езеро', 41.06936, 21.54852, 40, 'nvsuvodol'],
+      ['Паралово', 41.04215, 21.55357, 45, 'nvparalovo'],
+      ['Џаула', 41.04889, 21.60389, 70, 'nvdzaula'],
+      ['Полог', 41.00855, 21.61592, 50],
+      ['Брод', 40.95077, 21.56206, 45, 'nvbrod'],
+      ['Бач', 40.93170, 21.55762, 45, 'nvbac'],
+      ['Гермијан', 40.91740, 21.53092, 45],
+      ['Гнеотино', 40.98418, 21.48538, 45],
+      ['Добромири', 41.07039, 21.45552, 45, 'nvdobromiri'],
+      ['Будаково', 41.13913, 21.47620, 45],
+      ['Тополчани', 41.22765, 21.43087, 45, 'nvtopolcani'],
+      ['Галичани', 41.30756, 21.48391, 45],
+      ['Волковско Езеро', 41.29623, 21.56567, 45, 'nvvolkovo'],
+      ['Висока', 41.20796, 21.61629, 70, 'nvvisoka'],
+      ['Мојно', 41.14982, 21.56576, 45],
+    ],
+    spots: [
+      ['nv.novaci', 'Новаци', 41.04177, 21.45780, 70, 'novaci'],
+      ['nv.tec', 'ТЕЦ „Битола“', 41.05840, 21.48420, 300],
+      ['nv.crna', 'Црна Река', 40.95077, 21.56206, 200, 'nvbrod'],
+      ['nv.pelagonija', 'Пелагонија', 41.15000, 21.48000, 500],
+    ],
+    gliders: false,
+    buses: false, // no red ЈСП buses: Skopje only
+    terrainExag: 1, // true heights
+    treeThin: { ll: [41.04177, 21.45780], near: 3500, far: 8500, min: 0.1, grow: 1.6 },
+    sparseFar: 1500,
+    // Пелагонија: wheat, tobacco and other fields on the plain, a few vineyards
+    vineyards: 250, // m above the map's lowest point (534 m)
+    vineShare: 0.06,
+    walker: 'pejo',
+    snowLabel: 'weather.hills',
+    refillLabel: 'fire.refill.novaci',
+    bestRaceKey: 'skopje.bestRace.novaci',
+    banners: { fire: 'Новаци се спасени!', roll: 'Поздрав од Новаци!' },
   },
   radovis: {
     id: 'radovis', name: 'Радовиш', code: '032', icon: './favicon-radovis.svg',

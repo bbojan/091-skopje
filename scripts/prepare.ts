@@ -691,6 +691,34 @@ const PREP: Record<CityName, CityPrep> = {
     maxLevels: 8,
     buildingTags: {},
   },
+  novaci: {
+    old: null,
+    square: [41.04177, 21.45780], // the middle of Новаци, the municipality's seat (a village: OSM has no square)
+    landmarks: {},
+    // ТЕЦ Битола's two chimneys, modelled by hand (src/novaci.ts) on their OSM outlines
+    models: { nvchimney1: 398566671, nvchimney2: 398566678 },
+    placeNames: {},
+    placeIds: {
+      nvsuvodol: 1095253169, nvsuvodolmon: 1138384215, nvnovacimon: 1457868894, nvpelagon: 899481751, nvvolkovo: 414383112,
+      nvpisokal: 802140932, nvzagorani: 1452875616, nvmarkov: 899461223,
+    },
+    placeNodes: {
+      novaci: 346056840, nvbac: 1915405954, nvdobromiri: 1812198363, nvparalovo: 1954603429, nvdzaula: 26862814,
+      nvvisoka: 5812784190, nvkonjarnik: 12251392312, nvtopolcani: 1784804852, nvbrod: 1789551294, nvzivojno: 1915429255,
+      nvbratska: 9663795290,
+    },
+    nodeLL: {
+      346056840: [41.04177, 21.45780], 1915405954: [40.93170, 21.55762], 1812198363: [41.07039, 21.45552], // Новаци, Бач, Добромири
+      1954603429: [41.04215, 21.55357], 26862814: [41.04889, 21.60389], 5812784190: [41.20796, 21.61629], // Паралово, Џаула (1434 m), Висока
+      12251392312: [41.29804, 21.60730], 1784804852: [41.22765, 21.43087], 1789551294: [40.95077, 21.56206], // Коњарник, Тополчани, Брод
+      1915429255: [40.90618, 21.59551], 9663795290: [41.20462, 21.45727], // Живојно, the common grave at Клепач
+    },
+    tall: [],
+    mid: [],
+    squareBonus: false,
+    maxLevels: 4,
+    buildingTags: {},
+  },
   radovis: {
     old: null,
     square: [41.63889, 22.46061], // Плоштад „Св. Спасо Радовишки“ (OSM: a pedestrian area)
