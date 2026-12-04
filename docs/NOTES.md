@@ -1151,6 +1151,22 @@ day/night) and fun (airplane, ring race). Tagline: „Го добивме 091 С
    Not checked: the F-15, firefighting and the race in play, the walking cards, switching memory, the Skopje pixel check
    (no shared code changed).
 
+69. **048 Мариово** (2026-12-04, on `develop`, not released; 27th in the build order):
+   Мариово (docs/TOWNS_TODO.md, 16; a working name): the box 40.85–41.41 N, 21.63–22.062 E, 20 m cells, 119–2513 m;
+   Кавадарци's map (41.25–41.41 N, 21.85–22.062 E), a sliver east of 22.05 and eight steps along the Greek border
+   (`SHAPES` in src/zones.ts) `cut`; edge to edge with Стоби (n), Прилеп and Новаци (w), Кавадарци and Демир Капија (e).
+   Raw OSM from macedonia and greece .osm.pbf (`pbf2overpass.py`); after the cut 424 OSM buildings and 1,777 roads,
+   Overture adds 4,173 Microsoft outlines (an almost empty land). Тиквешко Езеро lies wholly on Кавадарци's map, so the
+   Црна through the gorge, a line only in OSM, is widened into water (`waterLines`, 16 m; clipped at Кавадарци's `cut`)
+   and is the refill; its way west of Скочивир runs into Новаци's map and is left out (waterLines are clipped only at
+   `cut`, not at the box). `treeLine` 1600 (~1720 m) for Ниџе; a few vineyards in the north (`vineShare` 0.1). Eight
+   monasteries and Маркови Кули labelled. Views of the Црна, Манастир, Старавина and Кајмакчалан; 17 race rings; four
+   walking cards (src/i18n-towns27.ts). `POPULATION` 0 (a working name). Badge 048 (the plan; to be confirmed).
+   Favicon: a stone church over the gorge, Кајмакчалан behind.
+   Checked: typecheck, build, the map in the browser (no console errors; views rendered with frames stepped by hand).
+   Not checked: the F-15, firefighting and the race in play, the walking cards, switching memory, the Skopje pixel check
+   (no shared code changed).
+
 ## Country view (Nov 2026)
 
 - **What:** Macedonia, first in the city menu (a tile as tall as four cities, `.country-tile`), shows the whole country with every map's zone (`src/zones.ts`,
@@ -1443,6 +1459,7 @@ All saved settings are `localStorage` keys starting with `skopje.`, read once at
 | Best race time in Ново Село | `skopje.bestRace.novoselo` | none |
 | Best race time in Стоби | `skopje.bestRace.stobi` | none |
 | Best race time in Кичево | `skopje.bestRace.kicevo` | none |
+| Best race time in Мариово | `skopje.bestRace.mariovo` | none |
 
 The camera is not in storage: it is in the address bar (`#@lat,lon,distance,tilt°,heading°` or
 a view name), so a reload or a shared link restores it; without a hash the map opens on Плоштад.

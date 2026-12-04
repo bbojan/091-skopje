@@ -691,6 +691,36 @@ const PREP: Record<CityName, CityPrep> = {
     maxLevels: 8,
     buildingTags: {},
   },
+  mariovo: {
+    old: null,
+    square: [41.18155, 21.82458], // the middle of Витолиште (a village: OSM has no square)
+    landmarks: {},
+    models: {},
+    placeNames: {},
+    placeIds: {
+      mrmariovomon: 899465453, mrmarkovi: 899472741, mrbelovodica: 442440400, mrtrojaci: 1102958061, mrcaniste: 893155849,
+      mrdren: 899474895, mrmelnica: 899632722, mrsatoka: 906593550, mrpopov: 892844216,
+    },
+    placeNodes: {
+      mariovo: 1507141188, mrmanastir: 1507235384, mrstaravina: 1629363391, mrskocivir: 1810274601, mrkajmak: 8845716957,
+      mrstarkov: 2795181108, mrkrusevica: 1629344498, mrbesiste: 4719146660, mrmajden: 1807232382,
+      mrtrojacivil: 4404626698, mrgradesnica: 1629363295,
+    },
+    nodeLL: {
+      1507141188: [41.18155, 21.82458], 1507235384: [41.16651, 21.72781], 1629363391: [41.08993, 21.73332], // Витолиште, Манастир, Старавина
+      1810274601: [40.97328, 21.63641], 8845716957: [40.93065, 21.78620], 2795181108: [40.94342, 21.70542], // Скочивир, Кајмакчалан (2524 m), Старков Гроб
+      1629344498: [41.20642, 21.65276], 4719146660: [41.13934, 21.78241], 1807232382: [41.15373, 21.94304], // Крушевица, Бешиште, Мајден
+      4404626698: [41.37219, 21.73963], 1629363295: [41.08479, 21.76115], // Тројаци, Градешница
+    },
+    // the Црна through Мариово's gorge, a line only in OSM: widened for refilling (cut at Кавадарци's map; the
+    // way west of Скочивир runs on into Новаци's map and is left out: waterLines are clipped only at `cut`)
+    waterLines: [[414777639, 8]],
+    tall: [],
+    mid: [],
+    squareBonus: false,
+    maxLevels: 4,
+    buildingTags: {},
+  },
   kicevo: {
     old: null,
     square: [41.51030, 20.96026], // by the town hall in the centre of Кичево

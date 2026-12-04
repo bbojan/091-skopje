@@ -522,6 +522,20 @@ export const CITIES = {
     ],
     terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
   },
+  mariovo: {
+    bbox: { s: 40.85, w: 21.63, n: 41.41, e: 22.062 },
+    tiles: [6, 8] as [number, number],
+    files: { raw: 'data/mariovo_raw.json', scene: 'public/mariovo.json', terrainBin: 'public/mariovo-terrain.bin', terrainJson: 'public/mariovo-terrain.json', overture: 'data/mariovo_overture.json' },
+    cut: [
+      { s: 41.25, w: 21.85, n: 41.41, e: 22.062 }, // Кавадарци's map
+      { s: 41.11, w: 22.05, n: 41.25, e: 22.062 },
+      // the Greek border
+      { s: 40.85, w: 22.05, n: 41.11, e: 22.062 }, { s: 40.85, w: 22.0, n: 41.10, e: 22.05 }, { s: 40.85, w: 21.95, n: 41.08, e: 22.0 },
+      { s: 40.85, w: 21.9, n: 41.01, e: 21.95 }, { s: 40.85, w: 21.85, n: 40.97, e: 21.9 }, { s: 40.85, w: 21.8, n: 40.91, e: 21.85 },
+      { s: 40.85, w: 21.7, n: 40.90, e: 21.8 }, { s: 40.85, w: 21.65, n: 40.87, e: 21.7 },
+    ],
+    terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
+  },
 } satisfies Record<string, { bbox: Box; tiles: [number, number]; files: CityFiles; terrain: TerrainSpec; cut?: Box[] }>;
 
 export type CityName = keyof typeof CITIES;

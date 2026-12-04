@@ -5,7 +5,7 @@ import type { Key } from './i18n.ts';
 import type { Vec3 } from './types.ts';
 import type { TreeThin } from './city.ts';
 
-export const CITY_IDS = ['skopje', 'kavadarci', 'rostuse', 'ohrid', 'bitola', 'krusevo', 'prilep', 'dojran', 'berovo', 'tetovo', 'resen', 'brod', 'kamenica', 'kocani', 'medzitlija', 'golobrdo', 'kratovo', 'negotino', 'stip', 'strumica', 'vevcani', 'batinci', 'matka', 'demirkapija', 'valandovo', 'vinica', 'korab', 'probistip', 'gevgelija', 'krivapalanka', 'svetinikole', 'debarca', 'delcevo', 'demirhisar', 'radovis', 'novaci', 'crnagora', 'novoselo', 'stobi', 'kicevo'] as const;
+export const CITY_IDS = ['skopje', 'kavadarci', 'rostuse', 'ohrid', 'bitola', 'krusevo', 'prilep', 'dojran', 'berovo', 'tetovo', 'resen', 'brod', 'kamenica', 'kocani', 'medzitlija', 'golobrdo', 'kratovo', 'negotino', 'stip', 'strumica', 'vevcani', 'batinci', 'matka', 'demirkapija', 'valandovo', 'vinica', 'korab', 'probistip', 'gevgelija', 'krivapalanka', 'svetinikole', 'debarca', 'delcevo', 'demirhisar', 'radovis', 'novaci', 'crnagora', 'novoselo', 'stobi', 'kicevo', 'mariovo'] as const;
 export type CityId = (typeof CITY_IDS)[number];
 
 /** People living on each map, for the order of the city menu (largest first): the towns in the map's name, 2021 census
@@ -17,7 +17,7 @@ export const POPULATION: Record<CityId, number> = {
   kavadarci: 32038, kocani: 24632, radovis: 16690, gevgelija: 15156 + 5244, golobrdo: 14710, krivapalanka: 13481, delcevo: 13585, svetinikole: 13220, rostuse: 11735 + 872 + 212,
   negotino: 12488, probistip: 9760, vinica: 8584, berovo: 5850 + 2471, resen: 7904, demirhisar: 7260, batinci: 7267, kratovo: 5401,
   kamenica: 4368, krusevo: 4104, valandovo: 3671, brod: 3643, demirkapija: 2643, vevcani: 2343, debarca: 4410, dojran: 997 + 413,
-  medzitlija: 155, korab: 0, matka: 0, novaci: 0, crnagora: 0, novoselo: 0, stobi: 0,
+  medzitlija: 155, korab: 0, matka: 0, novaci: 0, crnagora: 0, novoselo: 0, stobi: 0, mariovo: 0,
 };
 /** The city menu's order (the owner's rule, 2026-11-28): these first, in this order; then the rest by POPULATION,
  *  the most people first; MENU_LAST at the very bottom. */
@@ -1483,6 +1483,82 @@ export const CITIES: Record<CityId, CitySpec> = {
     refillLabel: 'fire.refill.probistip',
     bestRaceKey: 'skopje.bestRace.probistip',
     banners: { fire: 'Пробиштип е спасен!', roll: 'Поздрав од Пробиштип!' },
+  },
+  mariovo: {
+    id: 'mariovo', name: 'Мариово', code: '048', icon: './favicon-mariovo.svg',
+    files: { scene: './mariovo.json', terrainBin: './mariovo-terrain.bin', terrainJson: './mariovo-terrain.json' },
+    sceneBytes: 2.43e6,
+    views: {
+      center: { place: 'mariovo', ll: [41.18155, 21.82458], d: 650, polar: 0.82, az: 0.3 },
+      mrcrna: { ll: [41.19016, 21.71326], d: 2500, polar: 1.0, az: 0.5 }, // the Црна in its gorge below Манастир
+      mrmanastir: { place: 'mrmanastir', ll: [41.16651, 21.72781], d: 1500, polar: 1.0, az: -0.3 }, // Манастир and the ruins of Мариовски манастир
+      mrstaravina: { place: 'mrstaravina', ll: [41.08993, 21.73332], d: 1800, polar: 1.0, az: 0.2 }, // Старавина, the old village high in the south
+      mrkajmak: { place: 'mrkajmak', ll: [40.93065, 21.78620], d: 4000, polar: 1.1, az: 0 }, // Кајмакчалан from the north
+      overview: { ll: [41.13000, 21.82000], d: 26000, polar: 0.72, az: 0 }, // 26 km: the controls' limit
+    },
+    districts: [
+      ['Витолиште', 41.18155, 21.82458], ['Манастир', 41.16651, 21.72781, 30], ['Крушевица', 41.20642, 21.65276, 30], ['Рапеш', 41.10413, 21.64934, 30],
+      ['Градешница', 41.08479, 21.76115, 30], ['Старавина', 41.08993, 21.73332, 30], ['Будимирци', 41.05624, 21.72878, 30], ['Зовиќ', 41.11631, 21.71198, 30],
+      ['Ивени', 41.04351, 21.64284, 30], ['Царевиќ', 41.35628, 21.77218, 30], ['Дрен', 41.32948, 21.77946, 30], ['Мал', 41.37194, 21.79928, 30],
+      ['Топлица', 41.40080, 21.74180, 30], ['Ореовец', 41.38760, 21.63570, 30], ['Крстец', 41.40381, 21.67028, 30], ['Мрежичко', 41.21032, 21.99639, 30],
+      ['Рожден', 41.18753, 21.95379, 30], ['Мајден', 41.15373, 21.94304, 30], ['Кесендре', 41.39316, 21.83231, 30], ['Скочивир', 40.97328, 21.63641, 30],
+      ['Кален', 41.25754, 21.64596, 30], ['Пештани', 41.27993, 21.67163, 30], ['Мелница', 41.16525, 21.78319, 30], ['Вепрчани', 41.27009, 21.75018, 30],
+      ['Врпско', 41.23895, 21.81359, 30], ['Смолани', 41.33782, 21.77590, 30], ['Гуѓаково', 41.28419, 21.79791, 30], ['Совиќ', 40.90806, 21.65349, 30],
+      ['Беловодица', 41.33767, 21.70289, 30], ['Полчиште', 41.14772, 21.82445, 30], ['Живово', 41.20810, 21.81622, 30], ['Ржаново', 41.16352, 21.95500, 30],
+      ['Тројаци', 41.37219, 21.73963, 30], ['Бешиште', 41.13934, 21.78241, 30], ['Голем', 41.37808, 21.80744, 30], ['Дуње', 41.25619, 21.69361, 30],
+      ['Чаниште', 41.16492, 21.68552, 30], ['Плетвар', 41.36889, 21.65295, 30], ['Мариово', 41.17000, 21.76000, 150], ['Ниџе', 40.96000, 21.80000, 150],
+    ],
+    labels: [
+      ['Мариовски манастир', 41.16512, 21.72640, 10, 'mrmariovomon'],
+      ['Маркови Кули', 41.20614, 21.71817, 10, 'mrmarkovi'],
+      ['Беловодички манастир', 41.34043, 21.68977, 12, 'mrbelovodica'],
+      ['Тројачки манастир', 41.36677, 21.74045, 12, 'mrtrojaci'],
+      ['Чанишки манастир', 41.15861, 21.68637, 12, 'mrcaniste'],
+      ['Дренски манастир', 41.32291, 21.78004, 12, 'mrdren'],
+      ['Мелнички манастир', 41.16366, 21.78120, 12, 'mrmelnica'],
+      ['Саточки манастир', 41.11598, 21.80495, 12, 'mrsatoka'],
+      ['Кајмакчалан', 40.93065, 21.78620, 40, 'mrkajmak'],
+      ['Старков Гроб', 40.94342, 21.70542, 40, 'mrstarkov'],
+      ['Црна Река', 41.19016, 21.71326, 6, undefined, 'river'],
+    ],
+    route: [
+      ['Витолиште', 41.18155, 21.82458, 45, 'mariovo'],
+      ['Мелница', 41.16525, 21.78319, 45],
+      ['Манастир', 41.16651, 21.72781, 45, 'mrmanastir'],
+      ['Маркови Кули', 41.20614, 21.71817, 50, 'mrmarkovi'],
+      ['Крушевица', 41.20642, 21.65276, 45, 'mrkrusevica'],
+      ['Беловодица', 41.33767, 21.70289, 45],
+      ['Тројаци', 41.37219, 21.73963, 45, 'mrtrojacivil'],
+      ['Дрен', 41.32948, 21.77946, 45],
+      ['Врпско', 41.23895, 21.81359, 45],
+      ['Мајден', 41.15373, 21.94304, 45, 'mrmajden'],
+      ['Бешиште', 41.13934, 21.78241, 45, 'mrbesiste'],
+      ['Градешница', 41.08479, 21.76115, 45, 'mrgradesnica'],
+      ['Кајмакчалан', 40.93065, 21.78620, 90, 'mrkajmak'],
+      ['Старков Гроб', 40.94342, 21.70542, 80, 'mrstarkov'],
+      ['Скочивир', 40.97328, 21.63641, 45, 'mrskocivir'],
+      ['Зовиќ', 41.11631, 21.71198, 45],
+      ['Старавина', 41.08993, 21.73332, 45, 'mrstaravina'],
+    ],
+    spots: [
+      ['mr.vitoliste', 'Витолиште', 41.18155, 21.82458, 70, 'mariovo'],
+      ['mr.crna', 'Црна Река', 41.19016, 21.71326, 300],
+      ['mr.manastir', 'Мариовски манастир', 41.16512, 21.72640, 150, 'mrmariovomon'],
+      ['mr.kajmak', 'Кајмакчалан', 40.93065, 21.78620, 500, 'mrkajmak'],
+    ],
+    gliders: false,
+    buses: false, // no red ЈСП buses: Skopje only
+    terrainExag: 1, // true heights
+    treeThin: { ll: [41.18155, 21.82458], near: 3500, far: 8500, min: 0.1, grow: 1.6 },
+    sparseFar: 1500,
+    treeLine: 1600, // m above the map's lowest point (119 m): ~1720 m
+    vineyards: 300, // m above the map's lowest point (119 m)
+    vineShare: 0.1,
+    walker: 'pejo',
+    snowLabel: 'weather.hills',
+    refillLabel: 'fire.refill.mariovo',
+    bestRaceKey: 'skopje.bestRace.mariovo',
+    banners: { fire: 'Мариово е спасено!', roll: 'Поздрав од Мариово!' },
   },
   kicevo: {
     id: 'kicevo', name: 'Кичево', code: '095', icon: './favicon-kicevo.svg',
