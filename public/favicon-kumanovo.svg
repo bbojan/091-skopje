@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Куманово: Кокино's stone markers on the hilltop, the sun rising in the gap between them -->
+  <rect x="3" y="3" width="94" height="94" rx="14" fill="#f4ede0" stroke="#7a1f1a" stroke-width="6"/>
+  <circle cx="50" cy="44" r="12" fill="#7a1f1a"/>
+  <path d="M8 86 L8 66 Q30 52 50 60 Q70 52 92 64 L92 86 Z" fill="#1f2a44"/>
+  <path d="M28 62 L30 38 L40 34 L42 58 Z M58 58 L60 34 L70 38 L72 62 Z" fill="#1f2a44"/>
+</svg>

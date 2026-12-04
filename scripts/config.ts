@@ -547,6 +547,18 @@ export const CITIES = {
     ],
     terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
   },
+  kumanovo: {
+    bbox: { s: 42.00, w: 21.525, n: 42.36, e: 22.062 },
+    tiles: [8, 6] as [number, number],
+    files: { raw: 'data/kumanovo_raw.json', scene: 'public/kumanovo.json', terrainBin: 'public/kumanovo-terrain.bin', terrainJson: 'public/kumanovo-terrain.json', overture: 'data/kumanovo_overture.json' },
+    cut: [
+      { s: 42.04, w: 22.045, n: 42.34, e: 22.062 }, // Кратово's map
+      // the Serbian border
+      { s: 42.29, w: 21.525, n: 42.36, e: 21.625 }, { s: 42.28, w: 21.625, n: 42.36, e: 21.675 }, { s: 42.29, w: 21.675, n: 42.36, e: 21.725 },
+      { s: 42.31, w: 21.725, n: 42.36, e: 21.775 }, { s: 42.35, w: 21.775, n: 42.36, e: 21.875 }, { s: 42.34, w: 22.025, n: 42.36, e: 22.062 },
+    ],
+    terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
+  },
 } satisfies Record<string, { bbox: Box; tiles: [number, number]; files: CityFiles; terrain: TerrainSpec; cut?: Box[] }>;
 
 export type CityName = keyof typeof CITIES;

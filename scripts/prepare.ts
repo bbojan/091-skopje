@@ -691,6 +691,28 @@ const PREP: Record<CityName, CityPrep> = {
     maxLevels: 8,
     buildingTags: {},
   },
+  kumanovo: {
+    old: null,
+    square: [42.13586, 21.71851], // Градски Плоштад
+    landmarks: {},
+    models: {},
+    placeNames: {},
+    placeIds: { kmnikola: 158683818, kmnagoricane: 356302521, kmkosturnica: 159068224, kmsquare: 158322745 },
+    placeNodes: {
+      kumanovo: 371046021, kmkokino: 1879461479, kmclock: 2136716883, kmzebrnjak: 2616082758, kmlipkovo: 470409473,
+      kmmatejce: 470409350, kmstaro: 1879636653, kmkopljaca: 6018348860, kmcovek: 1875330488,
+    },
+    nodeLL: {
+      371046021: [42.13591, 21.71855], 1879461479: [42.26338, 21.95312], 2136716883: [42.13469, 21.71917], // Куманово, Кокино, the clock
+      2616082758: [42.14914, 21.78532], 470409473: [42.15720, 21.58601], 470409350: [42.12556, 21.59778], // Зебрњак, Липково, Матејче
+      1879636653: [42.19902, 21.82942], 6018348860: [42.33636, 22.02296], 1875330488: [42.10610, 21.52918], // Старо Нагоричане, Копљача, Човек
+    },
+    tall: [],
+    mid: [[42.126, 42.144, 21.705, 21.732]], // the city centre's blocks of flats
+    squareBonus: false,
+    maxLevels: 10,
+    buildingTags: {},
+  },
   veles: {
     old: null,
     square: [41.71615, 21.78342], // the centre of Велес by the monument to the Гемиџии

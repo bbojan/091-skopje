@@ -1182,6 +1182,20 @@ day/night) and fun (airplane, ring race). Tagline: „Го добивме 091 С
    Not checked: the F-15, firefighting and the race in play, the walking cards, switching memory, the Skopje pixel check
    (no shared code changed).
 
+71. **0901 Куманово** (2026-12-04, on `develop`, not released; 29th in the build order):
+   Куманово (docs/TOWNS_TODO.md, 6): the box 42.00–42.36 N, 21.525–22.062 E, 20 m cells, 221–1507 m; Кратово's map
+   (e of 22.045, 42.04–42.34 N) `cut` and the n edge stepped along the Serbian and Kosovo border (six `cut` boxes);
+   edge to edge with Скопска Црна Гора and Скопје (w), Велес and Свети Николе (s), Кратово (e). Raw OSM from
+   macedonia.osm.pbf (`pbf2overpass.py`); Overture adds 43,646 Microsoft outlines: 53,490 buildings, 13.6 MB. A `mid`
+   zone round the centre (10 storeys at most). Езеро Глажња (0.83 km², above Липково) is the refill; Липковско Езеро
+   labelled. Vineyards (`vineShare` 0.12). Views of Св. Никола, Езеро Глажња, Старо Нагоричане and Кокино; 17 race
+   rings; four walking cards (src/i18n-towns29.ts). `POPULATION` 75,051. Badge 0901 (the old code). Favicon: Кокино's
+   stones with the rising sun. The last planned map: `PLANNED` in src/zones.ts is now empty, so the country view's
+   „Наскоро“ lists none (0).
+   Checked: typecheck, build, the map in the browser (no console errors; the centre view rendered with frames stepped
+   by hand). Not checked: the F-15, firefighting and the race in play, the walking cards, switching memory, the Skopje
+   pixel check (no shared code changed).
+
 ## Country view (Nov 2026)
 
 - **What:** Macedonia, first in the city menu (a tile as tall as four cities, `.country-tile`), shows the whole country with every map's zone (`src/zones.ts`,
@@ -1476,6 +1490,7 @@ All saved settings are `localStorage` keys starting with `skopje.`, read once at
 | Best race time in Кичево | `skopje.bestRace.kicevo` | none |
 | Best race time in Мариово | `skopje.bestRace.mariovo` | none |
 | Best race time in Велес | `skopje.bestRace.veles` | none |
+| Best race time in Куманово | `skopje.bestRace.kumanovo` | none |
 
 The camera is not in storage: it is in the address bar (`#@lat,lon,distance,tilt°,heading°` or
 a view name), so a reload or a shared link restores it; without a hash the map opens on Плоштад.
