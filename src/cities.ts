@@ -5,7 +5,7 @@ import type { Key } from './i18n.ts';
 import type { Vec3 } from './types.ts';
 import type { TreeThin } from './city.ts';
 
-export const CITY_IDS = ['skopje', 'kavadarci', 'rostuse', 'ohrid', 'bitola', 'krusevo', 'prilep', 'dojran', 'berovo', 'tetovo', 'resen', 'brod', 'kamenica', 'kocani', 'medzitlija', 'golobrdo', 'kratovo', 'negotino', 'stip', 'strumica', 'vevcani', 'batinci', 'matka', 'demirkapija', 'valandovo', 'vinica', 'korab', 'probistip', 'gevgelija', 'krivapalanka', 'svetinikole', 'debarca', 'delcevo', 'demirhisar'] as const;
+export const CITY_IDS = ['skopje', 'kavadarci', 'rostuse', 'ohrid', 'bitola', 'krusevo', 'prilep', 'dojran', 'berovo', 'tetovo', 'resen', 'brod', 'kamenica', 'kocani', 'medzitlija', 'golobrdo', 'kratovo', 'negotino', 'stip', 'strumica', 'vevcani', 'batinci', 'matka', 'demirkapija', 'valandovo', 'vinica', 'korab', 'probistip', 'gevgelija', 'krivapalanka', 'svetinikole', 'debarca', 'delcevo', 'demirhisar', 'radovis'] as const;
 export type CityId = (typeof CITY_IDS)[number];
 
 /** People living on each map, for the order of the city menu (largest first): the towns in the map's name, 2021 census
@@ -14,7 +14,7 @@ export type CityId = (typeof CITY_IDS)[number];
  *  A new map needs its line here (a missing one fails the typecheck). */
 export const POPULATION: Record<CityId, number> = {
   skopje: 526502, tetovo: 63176 + 32814, bitola: 69287, prilep: 63308, ohrid: 38818 + 15009, stip: 42000, strumica: 33825,
-  kavadarci: 32038, kocani: 24632, gevgelija: 15156 + 5244, golobrdo: 14710, krivapalanka: 13481, delcevo: 13585, svetinikole: 13220, rostuse: 11735 + 872 + 212,
+  kavadarci: 32038, kocani: 24632, radovis: 16690, gevgelija: 15156 + 5244, golobrdo: 14710, krivapalanka: 13481, delcevo: 13585, svetinikole: 13220, rostuse: 11735 + 872 + 212,
   negotino: 12488, probistip: 9760, vinica: 8584, berovo: 5850 + 2471, resen: 7904, demirhisar: 7260, batinci: 7267, kratovo: 5401,
   kamenica: 4368, krusevo: 4104, valandovo: 3671, brod: 3643, demirkapija: 2643, vevcani: 2343, debarca: 4410, dojran: 997 + 413,
   medzitlija: 155, korab: 0, matka: 0,
@@ -1483,6 +1483,84 @@ export const CITIES: Record<CityId, CitySpec> = {
     refillLabel: 'fire.refill.probistip',
     bestRaceKey: 'skopje.bestRace.probistip',
     banners: { fire: 'Пробиштип е спасен!', roll: 'Поздрав од Пробиштип!' },
+  },
+  radovis: {
+    id: 'radovis', name: 'Радовиш', code: '032', icon: './favicon-radovis.svg',
+    files: { scene: './radovis.json', terrainBin: './radovis-terrain.bin', terrainJson: './radovis-terrain.json' },
+    sceneBytes: 2.55e6,
+    views: {
+      center: { place: 'radovis', ll: [41.63983, 22.46459], d: 650, polar: 0.82, az: 0.3 },
+      rdsquare: { place: 'rdsquare', ll: [41.63889, 22.46061], d: 300, polar: 0.9, az: -0.3 }, // the square, Св. Тројца, the town hall
+      rdbucim: { place: 'rdbucim', ll: [41.67133, 22.33990], d: 2200, polar: 1.0, az: 0.5 }, // the Бучим mine and Тополничко Езеро
+      rdplackovica: { place: 'rdlisec', ll: [41.78052, 22.50691], d: 3000, polar: 1.05, az: 0.2 }, // Плачковица with Лисец from the south
+      rdpole: { ll: [41.63000, 22.52000], d: 3500, polar: 1.05, az: -0.6 }, // Радовишко Поле east of the town toward Ораовица and Подареш
+      overview: { ll: [41.70000, 22.57000], d: 26000, polar: 0.72, az: 0 }, // 26 km: the controls' limit
+    },
+    districts: [
+      ['Радовиш', 41.63983, 22.46459], ['Ињево', 41.61427, 22.42823, 30], ['Ораовица', 41.62451, 22.51367, 30],
+      ['Подареш', 41.61463, 22.54238, 30], ['Тополница', 41.65671, 22.37664, 30], ['Дамјан', 41.61258, 22.36179, 30],
+      ['Погулево', 41.60596, 22.37586, 30], ['Бучим', 41.67133, 22.33990, 30], ['Супруге', 41.67977, 22.40295, 30],
+      ['Коџалија', 41.68912, 22.41895, 30], ['Али Коч', 41.67887, 22.42857, 30], ['Прналија', 41.66111, 22.41273, 30],
+      ['Штурово', 41.68037, 22.47636, 30], ['Калаузлија', 41.66972, 22.49393, 30], ['Козбунар', 41.72600, 22.47225, 30],
+      ['Смиланци', 41.69659, 22.60518, 30], ['Вртешка', 41.75931, 22.41853, 30], ['Кучица', 41.74203, 22.38149, 30],
+      ['Муратлија', 41.75037, 22.38753, 30], ['Ебеплија', 41.75986, 22.36965, 30], ['Кепекчелија', 41.77989, 22.33671, 30],
+      ['Калаузлија', 41.78572, 22.33348, 30], ['Лаки', 41.79657, 22.66840, 30], ['Будинарци', 41.76374, 22.77501, 30],
+      ['Митрашинци', 41.77565, 22.74089, 30], ['Мачево', 41.75181, 22.80351, 30], ['Владимирово', 41.70921, 22.79347, 30],
+      ['Русиново', 41.68773, 22.80777, 30], ['Плачковица', 41.76000, 22.52000, 150], ['Радовишко Поле', 41.63000, 22.50000, 150],
+    ],
+    labels: [
+      ['Плоштад „Св. Спасо Радовишки“', 41.63889, 22.46061, 8, 'rdsquare'],
+      ['Св. Тројца', 41.63507, 22.46777, 12, 'rdtrojca'],
+      ['Св. Илија', 41.64444, 22.45660, 10, 'rdilija'],
+      ['Општина', 41.63450, 22.46654, 10, 'rdtownhall'],
+      ['Стар мост', 41.64143, 22.46091, 6],
+      ['Рудник Бучим', 41.67133, 22.33990, 14, 'rdbucim'],
+      ['Тополничко Езеро', 41.68073, 22.37632, 6, 'rdtopolnica'],
+      ['Споменик на Малешевскиот одред', 41.72134, 22.65696, 10, 'rdmemorial'],
+      ['Лисец', 41.78052, 22.50691, 40, 'rdlisec'],
+      ['Бел Камен', 41.77098, 22.56384, 40, 'rdbelkamen'],
+    ],
+    route: [
+      ['Радовиш', 41.63983, 22.46459, 45, 'radovis'],
+      ['Ињево', 41.61427, 22.42823, 45],
+      ['Дамјан', 41.61258, 22.36179, 45],
+      ['Тополничко Езеро', 41.68073, 22.37632, 40, 'rdtopolnica'],
+      ['Рудник Бучим', 41.67133, 22.33990, 50, 'rdbucim'],
+      ['Кучица', 41.74203, 22.38149, 50],
+      ['Вртешка', 41.75931, 22.41853, 55],
+      ['Лисец', 41.78052, 22.50691, 80, 'rdlisec'],
+      ['Бел Камен', 41.77098, 22.56384, 80, 'rdbelkamen'],
+      ['Лаки', 41.79657, 22.66840, 55, 'rdlaki'],
+      ['Митрашинци', 41.77565, 22.74089, 50],
+      ['Владимирово', 41.70921, 22.79347, 50],
+      ['Малешевски одред', 41.72134, 22.65696, 55, 'rdmemorial'],
+      ['Смиланци', 41.69659, 22.60518, 50, 'rdsmilanci'],
+      ['Подареш', 41.61463, 22.54238, 45, 'rdpodares'],
+      ['Ораовица', 41.62451, 22.51367, 45],
+      ['Св. Тројца', 41.63507, 22.46777, 45, 'rdtrojca'],
+    ],
+    spots: [
+      ['rd.town', 'Радовиш', 41.63983, 22.46459, 70, 'radovis'],
+      ['rd.square', 'Плоштад „Св. Спасо Радовишки“', 41.63889, 22.46061, 60, 'rdsquare'],
+      ['rd.bucim', 'Рудник Бучим', 41.67133, 22.33990, 400, 'rdbucim'],
+      ['rd.plackovica', 'Плачковица', 41.78052, 22.50691, 400, 'rdlisec'],
+      ['rd.pole', 'Радовишко Поле', 41.63000, 22.50000, 400],
+    ],
+    gliders: false,
+    buses: false, // no red ЈСП buses: Skopje only
+    terrainExag: 1, // true heights
+    treeThin: { ll: [41.63983, 22.46459], near: 3500, far: 8500, min: 0.1, grow: 1.6 },
+    sparseFar: 1500,
+    // the bare tops of Плачковица (Лисец 1754 m) above ~1600 m
+    treeLine: 1290, // m above the map's lowest point (313 m): ~1600 m
+    // Радовишко Поле: tobacco, wheat and other fields, some vineyards on the slopes
+    vineyards: 350,
+    vineShare: 0.15,
+    walker: 'pejo',
+    snowLabel: 'weather.hills',
+    refillLabel: 'fire.refill.radovis',
+    bestRaceKey: 'skopje.bestRace.radovis',
+    banners: { fire: 'Радовиш е спасен!', roll: 'Поздрав од Радовиш!' },
   },
   demirhisar: {
     id: 'demirhisar', name: 'Демир Хисар', code: '047', icon: './favicon-demirhisar.svg',

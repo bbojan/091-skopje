@@ -444,6 +444,17 @@ export const CITIES = {
     ],
     terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
   },
+  // Радовиш (docs/TOWNS_TODO.md, 24): the town under Плачковица, Конче, the hills east to Берово's map. Edge to edge with
+  // Штип (w), Струмица (s), Кочани and Виница (n), Берово (e); Делчево's corner cut
+  radovis: {
+    bbox: { s: 41.60, w: 22.32, n: 41.80, e: 22.82 },
+    tiles: [8, 4] as [number, number],
+    files: { raw: 'data/radovis_raw.json', scene: 'public/radovis.json', terrainBin: 'public/radovis-terrain.bin', terrainJson: 'public/radovis-terrain.json', overture: 'data/radovis_overture.json' },
+    cut: [
+      { s: 41.778, w: 22.71, n: 41.80, e: 22.82 }, // Делчево's map
+    ],
+    terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
+  },
 } satisfies Record<string, { bbox: Box; tiles: [number, number]; files: CityFiles; terrain: TerrainSpec; cut?: Box[] }>;
 
 export type CityName = keyof typeof CITIES;

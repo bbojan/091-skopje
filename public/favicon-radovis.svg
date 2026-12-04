@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Радовиш: Плачковица's ridge behind, the church of Св. Тројца with its dome, tobacco rows of Радовишко Поле below -->
+  <rect x="3" y="3" width="94" height="94" rx="14" fill="#f4ede0" stroke="#7a1f1a" stroke-width="6"/>
+  <path d="M8 46 L22 34 L34 40 L50 22 L66 38 L78 32 L92 42" fill="none" stroke="#1f2a44" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="#7a1f1a"><rect x="30" y="52" width="40" height="18"/><rect x="42" y="42" width="16" height="12"/><path d="M42 43 Q50 31 58 43 Z"/><rect x="49" y="26" width="2" height="9"/><rect x="46" y="28.5" width="8" height="2"/></g>
+  <g fill="#1f2a44"><circle cx="16" cy="82" r="3"/><circle cx="28" cy="82" r="3"/><circle cx="40" cy="82" r="3"/><circle cx="52" cy="82" r="3"/><circle cx="64" cy="82" r="3"/><circle cx="76" cy="82" r="3"/><circle cx="88" cy="82" r="3"/></g>
+</svg>

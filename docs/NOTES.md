@@ -1061,6 +1061,19 @@ day/night) and fun (airplane, ring race). Tagline: „Го добивме 091 С
    Checked: typecheck, build, the map in the browser (the town; no console errors). Not checked: the F-15, firefighting
    and the race in play, the walking cards, switching memory, the Skopje pixel check (no shared code changed).
 
+63. **032 Радовиш** (2026-12-04, on `develop`, not released; 21th in the build order):
+   Радовиш (docs/TOWNS_TODO.md, 24): the box 41.60–41.80 N, 22.32–22.82 E (41.6 × 22.3 km), 20 m cells, 313–1733 m,
+   Делчево's corner (41.778–41.80 N, 22.71–22.82 E) `cut`; edge to edge with Штип (w), Струмица (s), Кочани and Виница (n),
+   Берово and Делчево (e). Конче, named in the plan, lies south of 41.60 (not on this map). Raw OSM from macedonia.osm.pbf
+   (`pbf2overpass.py`): 1,633 buildings, 1,068 roads; Overture adds 5,816 Microsoft outlines. A `mid` zone round the square
+   gives 89 blocks of 8 storeys. Тополничко Езеро (1.86 km², beside the Бучим mine) is the refill. `treeLine` 1290 (~1600 m)
+   for Плачковица; fields on the farm mask, some vineyards (`vineShare` 0.15). OSM has no clock tower in the town: not
+   labelled. Views of the square, Бучим, Плачковица and Радовишко Поле; 17 race rings; five walking cards
+   (src/i18n-towns21.ts). `POPULATION`: OSM's town figure (16,690). Badge 032 (the plan; to be confirmed). Favicon: Св.
+   Тројца under Плачковица, tobacco rows below.
+   Checked: typecheck, build, the map in the browser (the town; no console errors). Not checked: the F-15, firefighting
+   and the race in play, the walking cards, switching memory, the Skopje pixel check (no shared code changed).
+
 ## Country view (Nov 2026)
 
 - **What:** Macedonia, first in the city menu (a tile as tall as four cities, `.country-tile`), shows the whole country with every map's zone (`src/zones.ts`,
@@ -1347,6 +1360,7 @@ All saved settings are `localStorage` keys starting with `skopje.`, read once at
 | Best race time in Славна Дебарца | `skopje.bestRace.debarca` | none |
 | Best race time in Делчево | `skopje.bestRace.delcevo` | none |
 | Best race time in Демир Хисар | `skopje.bestRace.demirhisar` | none |
+| Best race time in Радовиш | `skopje.bestRace.radovis` | none |
 
 The camera is not in storage: it is in the address bar (`#@lat,lon,distance,tilt°,heading°` or
 a view name), so a reload or a shared link restores it; without a hash the map opens on Плоштад.

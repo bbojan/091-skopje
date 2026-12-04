@@ -691,6 +691,30 @@ const PREP: Record<CityName, CityPrep> = {
     maxLevels: 8,
     buildingTags: {},
   },
+  radovis: {
+    old: null,
+    square: [41.63889, 22.46061], // Плоштад „Св. Спасо Радовишки“ (OSM: a pedestrian area)
+    landmarks: {},
+    models: {},
+    placeNames: {},
+    placeIds: { rdsquare: 430249607, rdbridge: 430085561, rdtrojca: 1264805071, rdtopolnica: 171744878 },
+    placeNodes: {
+      radovis: 1879675180, rdtownhall: 1919413189, rdilija: 7416200113, rdlisec: 26863551, rdbelkamen: 1875334070,
+      rdbucim: 1827296853, rdsmilanci: 1980442860, rdmemorial: 6349721704, rdlaki: 450619426, rdpodares: 1827270583,
+    },
+    nodeLL: {
+      1879675180: [41.63983, 22.46459], 1919413189: [41.63450, 22.46654], 7416200113: [41.64444, 22.45660], // Радовиш, the town hall, Св. Илија
+      26863551: [41.78052, 22.50691], 1875334070: [41.77098, 22.56384], 1827296853: [41.67133, 22.33990], // Лисец (1754 m), Бел Камен, Бучим
+      1980442860: [41.69659, 22.60518], 6349721704: [41.72134, 22.65696], 450619426: [41.79657, 22.66840], // Смиланци, the Малешево memorial, Лаки
+      1827270583: [41.61463, 22.54238], // Подареш
+    },
+    tall: [],
+    // the blocks of flats round the square of Радовиш (the villages are low houses)
+    mid: [[41.6340, 41.6450, 22.4560, 22.4720]],
+    squareBonus: false,
+    maxLevels: 8,
+    buildingTags: {},
+  },
   demirhisar: {
     old: null,
     square: [41.22399, 21.20341], // the centre of Демир Хисар (OSM has no square there)
