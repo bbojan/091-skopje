@@ -691,6 +691,35 @@ const PREP: Record<CityName, CityPrep> = {
     maxLevels: 8,
     buildingTags: {},
   },
+  crnagora: {
+    old: null,
+    square: [42.10864, 21.41777], // Кучевиште by the municipality's hall (Чучер-Сандево; villages: OSM has no square)
+    landmarks: {},
+    models: {},
+    placeNames: {},
+    placeIds: {
+      cgbogorodica: 182927657, cgarhangeli: 190247470, cgnikola: 182933841, cgilija: 183590617, cgvratlake: 90972530,
+      cghani: 921871057,
+    },
+    placeNodes: {
+      crnagora: 1854501610, cgcucer: 1854453607, cgbanjane: 1854501623, cgnikita: 1734617087, cgblace: 2018307651,
+      cgljuboten: 642545044, cgbistra: 519596964, cgvratnica: 1938833710, cgtanusevci: 2066620566, cgramno: 26864401,
+      cgtearce: 308874293, cgglobocica: 3761532091,
+    },
+    nodeLL: {
+      1854501610: [42.10974, 21.41830], 1854453607: [42.09949, 21.38686], 1854501623: [42.10831, 21.38708], // Кучевиште, Чучер, Бањане
+      1734617087: [42.10765, 21.37996], 2018307651: [42.15299, 21.33170], 642545044: [42.20684, 21.11910], // Св. Никита, Блаце, Љуботен
+      519596964: [42.13988, 20.97960], 1938833710: [42.14277, 21.11612], 2066620566: [42.24137, 21.39824], // Бистра (2651 m), Вратница, Танушевци
+      26864401: [42.19140, 21.44514], 308874293: [42.07819, 21.05385], 3761532091: [42.16863, 21.19090], // Рамно (1653 m), Теарце, Глобочица
+    },
+    // the Лепенец through its gorge, a line only in OSM: widened for refilling
+    waterLines: [[395889964, 6], [395889965, 6], [395889966, 6], [547487694, 6], [547487691, 6], [547487685, 6], [395889501, 6], [437563981, 6], [230774331, 6]],
+    tall: [],
+    mid: [],
+    squareBonus: false,
+    maxLevels: 4,
+    buildingTags: {},
+  },
   novaci: {
     old: null,
     square: [41.04177, 21.45780], // the middle of Новаци, the municipality's seat (a village: OSM has no square)

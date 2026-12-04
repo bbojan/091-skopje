@@ -5,7 +5,7 @@ import type { Key } from './i18n.ts';
 import type { Vec3 } from './types.ts';
 import type { TreeThin } from './city.ts';
 
-export const CITY_IDS = ['skopje', 'kavadarci', 'rostuse', 'ohrid', 'bitola', 'krusevo', 'prilep', 'dojran', 'berovo', 'tetovo', 'resen', 'brod', 'kamenica', 'kocani', 'medzitlija', 'golobrdo', 'kratovo', 'negotino', 'stip', 'strumica', 'vevcani', 'batinci', 'matka', 'demirkapija', 'valandovo', 'vinica', 'korab', 'probistip', 'gevgelija', 'krivapalanka', 'svetinikole', 'debarca', 'delcevo', 'demirhisar', 'radovis', 'novaci'] as const;
+export const CITY_IDS = ['skopje', 'kavadarci', 'rostuse', 'ohrid', 'bitola', 'krusevo', 'prilep', 'dojran', 'berovo', 'tetovo', 'resen', 'brod', 'kamenica', 'kocani', 'medzitlija', 'golobrdo', 'kratovo', 'negotino', 'stip', 'strumica', 'vevcani', 'batinci', 'matka', 'demirkapija', 'valandovo', 'vinica', 'korab', 'probistip', 'gevgelija', 'krivapalanka', 'svetinikole', 'debarca', 'delcevo', 'demirhisar', 'radovis', 'novaci', 'crnagora'] as const;
 export type CityId = (typeof CITY_IDS)[number];
 
 /** People living on each map, for the order of the city menu (largest first): the towns in the map's name, 2021 census
@@ -17,7 +17,7 @@ export const POPULATION: Record<CityId, number> = {
   kavadarci: 32038, kocani: 24632, radovis: 16690, gevgelija: 15156 + 5244, golobrdo: 14710, krivapalanka: 13481, delcevo: 13585, svetinikole: 13220, rostuse: 11735 + 872 + 212,
   negotino: 12488, probistip: 9760, vinica: 8584, berovo: 5850 + 2471, resen: 7904, demirhisar: 7260, batinci: 7267, kratovo: 5401,
   kamenica: 4368, krusevo: 4104, valandovo: 3671, brod: 3643, demirkapija: 2643, vevcani: 2343, debarca: 4410, dojran: 997 + 413,
-  medzitlija: 155, korab: 0, matka: 0, novaci: 0,
+  medzitlija: 155, korab: 0, matka: 0, novaci: 0, crnagora: 0,
 };
 /** The city menu's order (the owner's rule, 2026-11-28): these first, in this order; then the rest by POPULATION,
  *  the most people first; MENU_LAST at the very bottom. */
@@ -1483,6 +1483,83 @@ export const CITIES: Record<CityId, CitySpec> = {
     refillLabel: 'fire.refill.probistip',
     bestRaceKey: 'skopje.bestRace.probistip',
     banners: { fire: 'Пробиштип е спасен!', roll: 'Поздрав од Пробиштип!' },
+  },
+  crnagora: {
+    id: 'crnagora', name: 'Скопска Црна Гора', code: '02', icon: './favicon-crnagora.svg',
+    files: { scene: './crnagora.json', terrainBin: './crnagora-terrain.bin', terrainJson: './crnagora-terrain.json' },
+    sceneBytes: 6.82e6,
+    views: {
+      center: { place: 'crnagora', ll: [42.10974, 21.41830], d: 650, polar: 0.82, az: 0.3 },
+      cgmonasteries: { place: 'cgbogorodica', ll: [42.12566, 21.42825], d: 1500, polar: 1.0, az: 0.4 }, // Кучевиште's monasteries above the village
+      cgblace: { place: 'cgblace', ll: [42.15299, 21.32500], d: 1800, polar: 1.0, az: -0.5 }, // Блаце, the border crossing and the Лепенец gorge
+      cgljuboten: { place: 'cgljuboten', ll: [42.20684, 21.11910], d: 3000, polar: 1.1, az: 0.9 }, // Љуботен from the south-east
+      cgsar: { place: 'cgvratnica', ll: [42.13000, 21.05000], d: 4500, polar: 1.1, az: 0.2 }, // Шар's ridge above Вратница and Теарце
+      overview: { ll: [42.16000, 21.20000], d: 26000, polar: 0.72, az: 0 }, // 26 km: the controls' limit
+    },
+    districts: [
+      ['Кучевиште', 42.10974, 21.41830], ['Чучер-Сандево', 42.09949, 21.38686, 30], ['Бањане', 42.10831, 21.38708, 30], ['Мирковци', 42.09387, 21.40609, 30],
+      ['Побожје', 42.11196, 21.43821, 30], ['Љубанци', 42.10561, 21.45495, 30], ['Љуботен', 42.09481, 21.47040, 30], ['Глуво', 42.08626, 21.39842, 30],
+      ['Бразда', 42.07957, 21.39903, 30], ['Горњане', 42.11074, 21.37726, 30], ['Горно Оризари', 42.06121, 21.40901, 30], ['Раштак', 42.08464, 21.49127, 30],
+      ['Булачани', 42.06983, 21.50131, 30], ['Бродец', 42.14145, 21.44383, 30], ['Танушевци', 42.24137, 21.39824, 30], ['Гошинце', 42.21246, 21.51972, 30],
+      ['Лукаре', 42.23217, 21.50252, 30], ['Блаце', 42.15299, 21.33170, 30], ['Хани и Елезит', 42.14971, 21.29651, 30], ['Никиштане', 42.06670, 21.33607, 30],
+      ['Орман', 42.06711, 21.35623, 30], ['Радуша', 42.08370, 21.21071, 30], ['Дворце', 42.09878, 21.16872, 30], ['Нераште', 42.10689, 21.10829, 30],
+      ['Орашје', 42.12937, 21.13637, 30], ['Одри', 42.12656, 21.09029, 30], ['Првце', 42.12739, 21.07494, 30], ['Беловиште', 42.13633, 21.10398, 30],
+      ['Вратница', 42.14277, 21.11612, 30], ['Старо Село', 42.14846, 21.13591, 30], ['Рогачево', 42.15660, 21.15702, 30], ['Јажинце', 42.16398, 21.17580, 30],
+      ['Глобочица', 42.16863, 21.19090, 30], ['Доброште', 42.10397, 21.07843, 30], ['Јелошник', 42.10105, 21.05574, 30], ['Брезно', 42.08652, 21.03851, 30],
+      ['Глоѓи', 42.08739, 21.06233, 30], ['Пршовце', 42.08046, 21.06353, 30], ['Теарце', 42.07819, 21.05385, 30], ['Вејце', 42.08264, 20.92471, 30],
+      ['Скопска Црна Гора', 42.18000, 21.43000, 150], ['Шар Планина', 42.12000, 20.96000, 150],
+    ],
+    labels: [
+      ['Манастир Св. Богородица', 42.12566, 21.42825, 12, 'cgbogorodica'],
+      ['Манастир Св. Архангели', 42.13220, 21.41414, 12, 'cgarhangeli'],
+      ['Манастир Св. Никола', 42.10979, 21.46957, 12, 'cgnikola'],
+      ['Манастир Св. Илија', 42.08552, 21.40978, 12, 'cgilija'],
+      ['Манастир Св. Никита', 42.10765, 21.37996, 12, 'cgnikita'],
+      ['Вратничко Езеро', 42.11883, 21.12705, 6, 'cgvratlake'],
+      ['Љуботен', 42.20684, 21.11910, 40, 'cgljuboten'],
+      ['Пескови', 42.13988, 20.97960, 40, 'cgbistra'],
+      ['Рамно', 42.19140, 21.44514, 40, 'cgramno'],
+      ['Лепенец', 42.12000, 21.31400, 6, undefined, 'river'],
+    ],
+    route: [
+      ['Кучевиште', 42.10974, 21.41830, 45, 'crnagora'],
+      ['Св. Богородица', 42.12566, 21.42825, 50, 'cgbogorodica'],
+      ['Рамно', 42.19140, 21.44514, 70, 'cgramno'],
+      ['Танушевци', 42.24137, 21.39824, 45, 'cgtanusevci'],
+      ['Бродец', 42.14145, 21.44383, 45],
+      ['Блаце', 42.15299, 21.33170, 45, 'cgblace'],
+      ['Лепенец', 42.12000, 21.31400, 40],
+      ['Глобочица', 42.16863, 21.19090, 45, 'cgglobocica'],
+      ['Љуботен', 42.20684, 21.11910, 80, 'cgljuboten'],
+      ['Вратница', 42.14277, 21.11612, 45, 'cgvratnica'],
+      ['Вратничко Езеро', 42.11883, 21.12705, 50, 'cgvratlake'],
+      ['Пескови', 42.13988, 20.97960, 80, 'cgbistra'],
+      ['Теарце', 42.07819, 21.05385, 45, 'cgtearce'],
+      ['Радуша', 42.08370, 21.21071, 45],
+      ['Никиштане', 42.06670, 21.33607, 45],
+      ['Бањане', 42.10831, 21.38708, 45, 'cgbanjane'],
+      ['Чучер-Сандево', 42.09949, 21.38686, 45, 'cgcucer'],
+    ],
+    spots: [
+      ['cg.kucheviste', 'Кучевиште', 42.10974, 21.41830, 70, 'crnagora'],
+      ['cg.monasteries', 'Манастир Св. Богородица', 42.12566, 21.42825, 150, 'cgbogorodica'],
+      ['cg.blace', 'Блаце', 42.15299, 21.33170, 200, 'cgblace'],
+      ['cg.ljuboten', 'Љуботен', 42.20684, 21.11910, 500, 'cgljuboten'],
+    ],
+    gliders: false,
+    buses: false, // no red ЈСП buses: Skopje only
+    terrainExag: 1, // true heights
+    treeThin: { ll: [42.10974, 21.41830], near: 3500, far: 8500, min: 0.1, grow: 1.6 },
+    sparseFar: 1500,
+    treeLine: 1420, // m above the map's lowest point (277 m): ~1700 m
+    // a few vineyards on the slopes above Скопско Поле
+    vineyards: 250, // m above the map's lowest point (277 m)
+    vineShare: 0.05,
+    walker: 'pejo',
+    snowLabel: 'weather.hills',
+    refillLabel: 'fire.refill.crnagora',
+    bestRaceKey: 'skopje.bestRace.crnagora',
+    banners: { fire: 'Скопска Црна Гора е спасена!', roll: 'Поздрав од Скопска Црна Гора!' },
   },
   novaci: {
     id: 'novaci', name: 'Новаци', code: '047', icon: './favicon-novaci.svg',

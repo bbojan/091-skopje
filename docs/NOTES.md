@@ -1092,6 +1092,22 @@ day/night) and fun (airplane, ring race). Tagline: „Го добивме 091 С
    Checked: typecheck, build, the map in the browser (ТЕЦ Битола close up; no console errors), the Skopje pixel check.
    Not checked: the F-15, firefighting and the race in play, the walking cards, switching memory.
 
+65. **02 Скопска Црна Гора** (2026-12-04, on `develop`, not released; 23th in the build order):
+   Скопска Црна Гора (docs/TOWNS_TODO.md, 33; a working name): the box 42.055–42.30 N, 20.72–21.525 E, 20 m cells,
+   277–2615 m; Тетово's and Матка's maps (s of 42.075, w of 21.33) and 13 steps along the Kosovo border (`SHAPES` in
+   src/zones.ts; Призрен and the Kosovo side of Шар fall in them) `cut`; edge to edge with Скопје, Матка and Тетово (s)
+   and the planned Куманово (e). Raw OSM from macedonia, kosovo and serbia .osm.pbf (`pbf2overpass.py`); after the cut
+   2,457 OSM buildings and 3,668 roads, Overture adds 25,935 Microsoft outlines. The Kosovo strip left inside the
+   steps (Хани и Елезит, Глобочица, Јажинце) stays, as on Тетово's map. No lake big enough: the Лепенец through its
+   gorge, a line only in OSM, is widened into water (`waterLines`, nine ways, 12 m) and is the refill. `treeLine` 1420
+   (~1700 m) for Шар and the top of Скопска Црна Гора; a few vineyards (`vineShare` 0.05). Kosovo villages labelled in
+   Macedonian. Views of the monasteries above Кучевиште, Блаце, Љуботен and Шар; 17 race rings; four walking cards
+   (src/i18n-towns23.ts). `POPULATION` 0 (a region, like Матка). Badge 02 (the plan; to be confirmed). Favicon: the
+   dark ridge with a small church on its slope.
+   Checked: typecheck, build, the map in the browser (no console errors; the village, the monasteries and Блаце rendered,
+   hidden pane, frames stepped by hand). Not checked: the F-15, firefighting and the race in play, the walking cards,
+   switching memory, the Skopje pixel check (no shared code changed).
+
 ## Country view (Nov 2026)
 
 - **What:** Macedonia, first in the city menu (a tile as tall as four cities, `.country-tile`), shows the whole country with every map's zone (`src/zones.ts`,
@@ -1380,6 +1396,7 @@ All saved settings are `localStorage` keys starting with `skopje.`, read once at
 | Best race time in Демир Хисар | `skopje.bestRace.demirhisar` | none |
 | Best race time in Радовиш | `skopje.bestRace.radovis` | none |
 | Best race time in Новаци | `skopje.bestRace.novaci` | none |
+| Best race time in Скопска Црна Гора | `skopje.bestRace.crnagora` | none |
 
 The camera is not in storage: it is in the address bar (`#@lat,lon,distance,tilt°,heading°` or
 a view name), so a reload or a shared link restores it; without a hash the map opens on Плоштад.

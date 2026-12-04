@@ -467,6 +467,31 @@ export const CITIES = {
     ],
     terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
   },
+  // Скопска Црна Гора (docs/TOWNS_TODO.md, 33; a working name): the villages of Скопска Црна Гора (Чучер, Бањане,
+  // Кучевиште), Блаце and the Лепенец at the Kosovo border, the strip above Тетово's map to the border. Edge to edge with
+  // Кораб (w), Тетово, Матка and Скопје (s), the planned Куманово (e); the n edge steps along the border about 2 km past it
+  crnagora: {
+    bbox: { s: 42.055, w: 20.72, n: 42.30, e: 21.525 },
+    tiles: [12, 4] as [number, number],
+    files: { raw: 'data/crnagora_raw.json', scene: 'public/crnagora.json', terrainBin: 'public/crnagora-terrain.bin', terrainJson: 'public/crnagora-terrain.json', overture: 'data/crnagora_overture.json' },
+    cut: [
+      { s: 42.055, w: 20.72, n: 42.075, e: 21.33 }, // Тетово's and Матка's maps
+      { s: 42.10, w: 20.72, n: 42.30, e: 20.77 }, // past the border (Kosovo, Serbia): the stepped n edge (src/zones.ts)
+      { s: 42.11, w: 20.77, n: 42.30, e: 20.82 },
+      { s: 42.12, w: 20.82, n: 42.30, e: 20.87 },
+      { s: 42.16, w: 20.87, n: 42.30, e: 20.97 },
+      { s: 42.18, w: 20.97, n: 42.30, e: 21.02 },
+      { s: 42.22, w: 21.02, n: 42.30, e: 21.07 },
+      { s: 42.23, w: 21.07, n: 42.30, e: 21.17 },
+      { s: 42.22, w: 21.17, n: 42.30, e: 21.22 },
+      { s: 42.17, w: 21.22, n: 42.30, e: 21.27 },
+      { s: 42.23, w: 21.27, n: 42.30, e: 21.32 },
+      { s: 42.27, w: 21.32, n: 42.30, e: 21.37 },
+      { s: 42.28, w: 21.37, n: 42.30, e: 21.42 },
+      { s: 42.29, w: 21.52, n: 42.30, e: 21.525 },
+    ],
+    terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
+  },
 } satisfies Record<string, { bbox: Box; tiles: [number, number]; files: CityFiles; terrain: TerrainSpec; cut?: Box[] }>;
 
 export type CityName = keyof typeof CITIES;
