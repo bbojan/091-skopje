@@ -412,6 +412,23 @@ export const CITIES = {
     ],
     terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
   },
+  // Делчево (docs/TOWNS_TODO.md, 13): the town on the upper Брегалница, Голак, the hills between Каменица and Берово up
+  // to the Bulgarian border, the Делчево border crossing. Edge to edge with Каменица and Крива Паланка (w), Берово and
+  // Радовиш (the cut south-west corner: the map is an L), Ново Село (s); the e edge steps along the border about 2 km past it
+  delcevo: {
+    bbox: { s: 41.65, w: 22.71, n: 42.10, e: 23.045 },
+    tiles: [5, 8] as [number, number],
+    files: { raw: 'data/delcevo_raw.json', scene: 'public/delcevo.json', terrainBin: 'public/delcevo-terrain.bin', terrainJson: 'public/delcevo-terrain.json', overture: 'data/delcevo_overture.json' },
+    cut: [
+      { s: 41.65, w: 22.71, n: 41.778, e: 22.94 }, // Берово's and Радовиш's maps
+      { s: 42.05, w: 22.84, n: 42.10, e: 23.045 }, // Bulgaria past the border: the stepped e edge (src/zones.ts)
+      { s: 41.95, w: 22.90, n: 42.05, e: 23.045 },
+      { s: 41.90, w: 22.92, n: 41.95, e: 23.045 },
+      { s: 41.85, w: 22.96, n: 41.90, e: 23.045 },
+      { s: 41.80, w: 22.99, n: 41.85, e: 23.045 },
+    ],
+    terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
+  },
 } satisfies Record<string, { bbox: Box; tiles: [number, number]; files: CityFiles; terrain: TerrainSpec; cut?: Box[] }>;
 
 export type CityName = keyof typeof CITIES;

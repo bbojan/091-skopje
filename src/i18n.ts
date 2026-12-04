@@ -24,6 +24,7 @@ import { TOWNS15 } from './i18n-towns15.ts';
 import { TOWNS16 } from './i18n-towns16.ts';
 import { TOWNS17 } from './i18n-towns17.ts';
 import { TOWNS18 } from './i18n-towns18.ts';
+import { TOWNS19 } from './i18n-towns19.ts';
 import { COUNTRY } from './i18n-country.ts';
 
 export const LANGS = [
@@ -142,6 +143,7 @@ export const STR = {
     ...TOWNS16.mk,
     ...TOWNS17.mk,
     ...TOWNS18.mk,
+    ...TOWNS19.mk,
     ...COUNTRY.mk,
   },
 
@@ -345,6 +347,7 @@ export const STR = {
     ...TOWNS16.en,
     ...TOWNS17.en,
     ...TOWNS18.en,
+    ...TOWNS19.en,
     ...COUNTRY.en,
   },
 
@@ -548,6 +551,7 @@ export const STR = {
     ...TOWNS16.sr,
     ...TOWNS17.sr,
     ...TOWNS18.sr,
+    ...TOWNS19.sr,
     ...COUNTRY.sr,
   },
 
@@ -751,6 +755,7 @@ export const STR = {
     ...TOWNS16.hr,
     ...TOWNS17.hr,
     ...TOWNS18.hr,
+    ...TOWNS19.hr,
     ...COUNTRY.hr,
   },
 
@@ -954,6 +959,7 @@ export const STR = {
     ...TOWNS16.sl,
     ...TOWNS17.sl,
     ...TOWNS18.sl,
+    ...TOWNS19.sl,
     ...COUNTRY.sl,
   },
 
@@ -1157,6 +1163,7 @@ export const STR = {
     ...TOWNS16.sq,
     ...TOWNS17.sq,
     ...TOWNS18.sq,
+    ...TOWNS19.sq,
     ...COUNTRY.sq,
   },
 };

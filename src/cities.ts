@@ -5,7 +5,7 @@ import type { Key } from './i18n.ts';
 import type { Vec3 } from './types.ts';
 import type { TreeThin } from './city.ts';
 
-export const CITY_IDS = ['skopje', 'kavadarci', 'rostuse', 'ohrid', 'bitola', 'krusevo', 'prilep', 'dojran', 'berovo', 'tetovo', 'resen', 'brod', 'kamenica', 'kocani', 'medzitlija', 'golobrdo', 'kratovo', 'negotino', 'stip', 'strumica', 'vevcani', 'batinci', 'matka', 'demirkapija', 'valandovo', 'vinica', 'korab', 'probistip', 'gevgelija', 'krivapalanka', 'svetinikole', 'debarca'] as const;
+export const CITY_IDS = ['skopje', 'kavadarci', 'rostuse', 'ohrid', 'bitola', 'krusevo', 'prilep', 'dojran', 'berovo', 'tetovo', 'resen', 'brod', 'kamenica', 'kocani', 'medzitlija', 'golobrdo', 'kratovo', 'negotino', 'stip', 'strumica', 'vevcani', 'batinci', 'matka', 'demirkapija', 'valandovo', 'vinica', 'korab', 'probistip', 'gevgelija', 'krivapalanka', 'svetinikole', 'debarca', 'delcevo'] as const;
 export type CityId = (typeof CITY_IDS)[number];
 
 /** People living on each map, for the order of the city menu (largest first): the towns in the map's name, 2021 census
@@ -14,7 +14,7 @@ export type CityId = (typeof CITY_IDS)[number];
  *  A new map needs its line here (a missing one fails the typecheck). */
 export const POPULATION: Record<CityId, number> = {
   skopje: 526502, tetovo: 63176 + 32814, bitola: 69287, prilep: 63308, ohrid: 38818 + 15009, stip: 42000, strumica: 33825,
-  kavadarci: 32038, kocani: 24632, gevgelija: 15156 + 5244, golobrdo: 14710, krivapalanka: 13481, svetinikole: 13220, rostuse: 11735 + 872 + 212,
+  kavadarci: 32038, kocani: 24632, gevgelija: 15156 + 5244, golobrdo: 14710, krivapalanka: 13481, delcevo: 13585, svetinikole: 13220, rostuse: 11735 + 872 + 212,
   negotino: 12488, probistip: 9760, vinica: 8584, berovo: 5850 + 2471, resen: 7904, batinci: 7267, kratovo: 5401,
   kamenica: 4368, krusevo: 4104, valandovo: 3671, brod: 3643, demirkapija: 2643, vevcani: 2343, debarca: 4410, dojran: 997 + 413,
   medzitlija: 155, korab: 0, matka: 0,
@@ -1483,6 +1483,88 @@ export const CITIES: Record<CityId, CitySpec> = {
     refillLabel: 'fire.refill.probistip',
     bestRaceKey: 'skopje.bestRace.probistip',
     banners: { fire: 'Пробиштип е спасен!', roll: 'Поздрав од Пробиштип!' },
+  },
+  delcevo: {
+    id: 'delcevo', name: 'Делчево', code: '033', icon: './favicon-delcevo.svg',
+    files: { scene: './delcevo.json', terrainBin: './delcevo-terrain.bin', terrainJson: './delcevo-terrain.json' },
+    sceneBytes: 3.89e6,
+    views: {
+      center: { place: 'delcevo', ll: [41.96683, 22.77677], d: 650, polar: 0.82, az: 0.3 },
+      dlcentre: { place: 'dltownhall', ll: [41.96644, 22.77346], d: 320, polar: 0.9, az: -0.3 }, // the town hall, the museum, Гоце Делчев
+      dlbregalnica: { ll: [41.94000, 22.78000], d: 3200, polar: 1.05, az: 0.2 }, // up the Брегалница's valley toward the town, from the south
+      dllosana: { place: 'dllosana', ll: [41.87580, 22.76922], d: 1100, polar: 0.95, az: 0.4 }, // the Лошана reservoir
+      dlrazlovci: { place: 'dlrazlovci', ll: [41.84465, 22.76861], d: 900, polar: 0.9, az: 0.3 }, // Разловци under Плачковица
+      dlmalesevo: { ll: [41.79000, 22.95000], d: 3500, polar: 1.05, az: -0.6 }, // Малешевски Планини with Кадијца on the border
+      overview: { ll: [41.87500, 22.87750], d: 26000, polar: 0.72, az: 0 }, // 26 km: the controls' limit
+    },
+    districts: [
+      ['Делчево', 41.96683, 22.77677], ['Звегор', 41.96614, 22.79882, 30], ['Габрово', 41.98622, 22.79974, 30],
+      ['Полето', 41.98498, 22.77378, 30], ['Ветрен', 42.00611, 22.75086, 30], ['Киселица', 42.01720, 22.75101, 30],
+      ['Драмче', 42.00830, 22.71560, 30], ['Стамер', 41.95167, 22.82002, 30], ['Град', 41.93813, 22.84206, 30],
+      ['Вирче', 41.90918, 22.84799, 30], ['Тработивиште', 41.89075, 22.81544, 30], ['Нов Истевник', 41.86343, 22.82783, 30],
+      ['Стар Истевник', 41.87225, 22.85433, 30], ['Разловци', 41.84465, 22.76861, 30], ['Панчарево', 41.85663, 22.90160, 30],
+      ['Црник', 41.82184, 22.88228, 30], ['Негрево', 41.77707, 22.89697, 30],
+      ['Малешевски Планини', 41.78000, 22.97000, 150], ['Голак', 41.90000, 22.73500, 120],
+    ],
+    labels: [
+      ['Општина', 41.96644, 22.77346, 10, 'dltownhall'],
+      ['Музеј на град Делчево', 41.96653, 22.77312, 8, 'dlmuseum'],
+      ['Дом на културата', 41.96658, 22.77322, 8, 'dldom'],
+      ['Гоце Делчев', 41.96438, 22.77429, 8, 'dlgoce'],
+      ['Св. Богородица', 41.96392, 22.77494, 12, 'dlnikola'],
+      ['Џамија', 41.96546, 22.76923, 10, 'dlmosque'],
+      ['Манастир Балаклија', 41.96597, 22.75955, 12, 'dlbalaklija'],
+      ['Стадион „Гоце Делчев“', 41.95939, 22.78210, 8, 'dlstadium'],
+      ['Лошана', 41.87580, 22.76922, 6, 'dllosana'],
+      ['Чуката', 42.00738, 23.03845, 10, 'dlchukata'],
+      ['Чавка', 41.90408, 22.73504, 40, 'dlcavka'],
+      ['Кадијца', 41.78946, 22.96345, 40, 'dlkadijca'],
+      ['Иљов Врв', 41.76911, 23.00832, 40, 'dlilov'],
+      ['Брегалница', 41.96200, 22.77700, 6, undefined, 'river'],
+      ['Брегалница', 41.92000, 22.79000, 6, undefined, 'river'],
+    ],
+    route: [
+      ['Делчево', 41.96683, 22.77677, 45, 'delcevo'],
+      ['Манастир Балаклија', 41.96597, 22.75955, 45, 'dlbalaklija'],
+      ['Драмче', 42.00830, 22.71560, 50, 'dldrame'],
+      ['Киселица', 42.01720, 22.75101, 50],
+      ['Габрово', 41.98622, 22.79974, 50, 'dlgabrovo'],
+      ['Стамер', 41.95167, 22.82002, 50],
+      ['Град', 41.93813, 22.84206, 50, 'dlgrad'],
+      ['Вирче', 41.90918, 22.84799, 50],
+      ['Панчарево', 41.85663, 22.90160, 55],
+      ['Кадијца', 41.78946, 22.96345, 80, 'dlkadijca'],
+      ['Црник', 41.82184, 22.88228, 55],
+      ['Стар Истевник', 41.87225, 22.85433, 50],
+      ['Разловци', 41.84465, 22.76861, 50, 'dlrazlovci'],
+      ['Лошана', 41.87580, 22.76922, 45, 'dllosana'],
+      ['Чавка', 41.90408, 22.73504, 70, 'dlcavka'],
+      ['Тработивиште', 41.89075, 22.81544, 50],
+      ['Гоце Делчев', 41.96438, 22.77429, 45, 'dlgoce'],
+    ],
+    spots: [
+      ['dl.town', 'Делчево', 41.96683, 22.77677, 70, 'delcevo'],
+      ['dl.goce', 'Гоце Делчев', 41.96438, 22.77429, 60, 'dlgoce'],
+      ['dl.balaklija', 'Манастир Балаклија', 41.96597, 22.75955, 80, 'dlbalaklija'],
+      ['dl.bregalnica', 'Брегалница', 41.96200, 22.77700, 120],
+      ['dl.razlovci', 'Разловци', 41.84465, 22.76861, 120, 'dlrazlovci'],
+      ['dl.malesevo', 'Малешевски Планини', 41.78946, 22.96345, 400, 'dlkadijca'],
+    ],
+    gliders: false,
+    buses: false, // no red ЈСП buses: Skopje only
+    terrainExag: 1, // true heights
+    treeThin: { ll: [41.96683, 22.77677], near: 3500, far: 8500, min: 0.1, grow: 1.6 },
+    sparseFar: 1500,
+    // the bare tops of Малешевски Планини (Кадијца 1932 m) above ~1650 m
+    treeLine: 1320, // m above the map's lowest point (327 m): ~1650 m
+    // the fields of the Брегалница's valley round the town and Звегор; a few vineyards
+    vineyards: 450,
+    vineShare: 0.05,
+    walker: 'pejo',
+    snowLabel: 'weather.hills',
+    refillLabel: 'fire.refill.delcevo',
+    bestRaceKey: 'skopje.bestRace.delcevo',
+    banners: { fire: 'Делчево е спасено!', roll: 'Поздрав од Делчево!' },
   },
   debarca: {
     id: 'debarca', name: 'Славна Дебарца', code: '046', icon: './favicon-debarca.svg',

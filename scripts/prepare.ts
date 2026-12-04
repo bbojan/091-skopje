@@ -691,6 +691,35 @@ const PREP: Record<CityName, CityPrep> = {
     maxLevels: 8,
     buildingTags: {},
   },
+  delcevo: {
+    old: null,
+    square: [41.96520, 22.77400], // the centre of Делчево by the town hall, the Дом на културата and Гоце Делчев's monument
+    landmarks: {},
+    models: {},
+    placeNames: {},
+    placeIds: {
+      dldom: 365654382, dlpark: 365654383, dlstadium: 365583353, dllosana: 207292626, dlsandanski: 206541169,
+      dlchukata: 1158814239,
+    },
+    placeNodes: {
+      delcevo: 417730489, dltownhall: 3695988843, dlmuseum: 3695988841, dlgoce: 3695208788, dlbalaklija: 3695321380,
+      dlnikola: 513836478, dlmosque: 3695758775, dlrazlovci: 432865209, dlzvegor: 456813305, dlgabrovo: 456813306,
+      dlgrad: 432865210, dlcavka: 26862662, dlkadijca: 1991940772, dlilov: 1991940899, dldrame: 456813304,
+    },
+    nodeLL: {
+      417730489: [41.96683, 22.77677], 3695988843: [41.96644, 22.77346], 3695988841: [41.96653, 22.77312], // Делчево, the town hall, the museum
+      3695208788: [41.96438, 22.77429], 3695321380: [41.96597, 22.75955], 513836478: [41.96392, 22.77494], // Гоце Делчев, Балаклија, Св. Богородица
+      3695758775: [41.96546, 22.76923], 432865209: [41.84465, 22.76861], 456813305: [41.96614, 22.79882], // the mosque, Разловци, Звегор
+      456813306: [41.98622, 22.79974], 432865210: [41.93813, 22.84206], 26862662: [41.90408, 22.73504], // Габрово, Град, Чавка
+      1991940772: [41.78946, 22.96345], 1991940899: [41.76911, 23.00832], 456813304: [42.00830, 22.71560], // Кадијца, Иљов Врв, Драмче
+    },
+    tall: [],
+    // the blocks of flats in the centre of Делчево (the villages are low houses)
+    mid: [[41.9610, 41.9705, 22.7680, 22.7820]],
+    squareBonus: false,
+    maxLevels: 8,
+    buildingTags: {},
+  },
   debarca: {
     old: null,
     square: [41.30279, 20.83127], // the middle of Белчишта, the municipality's seat (a village: OSM has no square)

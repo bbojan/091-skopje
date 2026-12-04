@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Делчево: Гоце Делчев's monument, a column with a bust, Малешевски Планини behind, the young Брегалница below -->
+  <rect x="3" y="3" width="94" height="94" rx="14" fill="#f4ede0" stroke="#7a1f1a" stroke-width="6"/>
+  <path d="M8 44 L24 30 L36 38 L52 22 L68 36 L80 28 L92 36" fill="none" stroke="#1f2a44" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="#7a1f1a"><rect x="34" y="68" width="32" height="7"/><rect x="40" y="58" width="20" height="10"/><circle cx="50" cy="44" r="7"/><path d="M38 58 Q50 46 62 58 Z"/></g>
+  <path d="M10 86 Q26 78 42 85 T72 83 T90 86" fill="none" stroke="#1f2a44" stroke-width="4" stroke-linecap="round"/>
+</svg>

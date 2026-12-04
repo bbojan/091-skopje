@@ -1031,6 +1031,22 @@ day/night) and fun (airplane, ring race). Tagline: „Го добивме 091 С
    F-15, firefighting and the race in play, the walking cards, switching memory, the Skopje pixel check (no shared code
    changed).
 
+61. **033 Делчево** (2026-12-04, on `develop`, not released; 17th in the build order):
+   Делчево (docs/TOWNS_TODO.md, 13): the box 41.65–42.10 N, 22.71–23.045 E (27.8 × 50.1 km), 20 m cells, 327–1919 m, as
+   the plan's outline in src/zones.ts: Берово's and Радовиш's corner (41.65–41.778 N, 22.71–22.94 E) and five steps past the
+   Bulgarian border (about 2 km beyond it) `cut`; edge to edge with Каменица and Крива Паланка (w), Берово (the cut) and
+   the planned Ново Село (s). Пехчево falls in the cut, on Берово's map. Raw OSM from macedonia.osm.pbf and
+   bulgaria.osm.pbf (`pbf2overpass.py`): 6,058 buildings, 3,707 roads; Overture adds 9,541 Microsoft outlines (16,208 left
+   out in the cuts). A `mid` zone over the centre gives 88 blocks of 8 storeys. The refill is the Лошана reservoir (85,000 m²)
+   south of the town; a strip of Беровско Езеро east of 22.94 also lies on the map. `treeLine` 1320 (~1650 m) for
+   Малешевски Планини; fields on the farm mask, few vineyards. Views of the centre, the Брегалница, Лошана, Разловци and
+   Малешевски Планини; 17 race rings; six walking cards (src/i18n-towns19.ts: the town, renamed after Гоце Делчев in 1950,
+   his monument, Балаклија, the Брегалница, Разловци and the uprising of 1876, Малешевски Планини). `POPULATION`: the
+   municipality of 2021 (13,585). Badge 033 (the plan; to be confirmed). Favicon: Делчев's monument under the mountains.
+   Checked: typecheck, build, the map in the browser (the town, the Брегалница's valley; no console errors). Not checked:
+   the F-15, firefighting and the race in play, the walking cards, switching memory, the Skopje pixel check (no shared
+   code changed).
+
 ## Country view (Nov 2026)
 
 - **What:** Macedonia, first in the city menu (a tile as tall as four cities, `.country-tile`), shows the whole country with every map's zone (`src/zones.ts`,
@@ -1315,6 +1331,7 @@ All saved settings are `localStorage` keys starting with `skopje.`, read once at
 | Best race time in Крива Паланка | `skopje.bestRace.krivapalanka` | none |
 | Best race time in Свети Николе | `skopje.bestRace.svetinikole` | none |
 | Best race time in Славна Дебарца | `skopje.bestRace.debarca` | none |
+| Best race time in Делчево | `skopje.bestRace.delcevo` | none |
 
 The camera is not in storage: it is in the address bar (`#@lat,lon,distance,tilt°,heading°` or
 a view name), so a reload or a shared link restores it; without a hash the map opens on Плоштад.
