@@ -492,6 +492,18 @@ export const CITIES = {
     ],
     terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
   },
+  novoselo: {
+    bbox: { s: 41.27, w: 22.66, n: 41.65, e: 23.02 },
+    tiles: [8, 6] as [number, number],
+    files: { raw: 'data/novoselo_raw.json', scene: 'public/novoselo.json', terrainBin: 'public/novoselo-terrain.bin', terrainJson: 'public/novoselo-terrain.json', overture: 'data/novoselo_overture.json' },
+    cut: [
+      { s: 41.60, w: 22.66, n: 41.65, e: 22.82 }, // Радовиш's corner
+      // the Bulgarian and Greek border
+      { s: 41.62, w: 23.01, n: 41.65, e: 23.02 }, { s: 41.27, w: 23.00, n: 41.62, e: 23.02 },
+      { s: 41.27, w: 22.99, n: 41.37, e: 23.00 }, { s: 41.27, w: 22.87, n: 41.32, e: 22.99 },
+    ],
+    terrain: { cell: 20, smooth: 1, flatWater: true, waterPad: 30, rivers: { river: [6, 2], stream: [2.5, 1.2], canal: [2, 1] }, points: [] } as TerrainSpec,
+  },
 } satisfies Record<string, { bbox: Box; tiles: [number, number]; files: CityFiles; terrain: TerrainSpec; cut?: Box[] }>;
 
 export type CityName = keyof typeof CITIES;

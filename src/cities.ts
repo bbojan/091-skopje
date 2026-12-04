@@ -5,7 +5,7 @@ import type { Key } from './i18n.ts';
 import type { Vec3 } from './types.ts';
 import type { TreeThin } from './city.ts';
 
-export const CITY_IDS = ['skopje', 'kavadarci', 'rostuse', 'ohrid', 'bitola', 'krusevo', 'prilep', 'dojran', 'berovo', 'tetovo', 'resen', 'brod', 'kamenica', 'kocani', 'medzitlija', 'golobrdo', 'kratovo', 'negotino', 'stip', 'strumica', 'vevcani', 'batinci', 'matka', 'demirkapija', 'valandovo', 'vinica', 'korab', 'probistip', 'gevgelija', 'krivapalanka', 'svetinikole', 'debarca', 'delcevo', 'demirhisar', 'radovis', 'novaci', 'crnagora'] as const;
+export const CITY_IDS = ['skopje', 'kavadarci', 'rostuse', 'ohrid', 'bitola', 'krusevo', 'prilep', 'dojran', 'berovo', 'tetovo', 'resen', 'brod', 'kamenica', 'kocani', 'medzitlija', 'golobrdo', 'kratovo', 'negotino', 'stip', 'strumica', 'vevcani', 'batinci', 'matka', 'demirkapija', 'valandovo', 'vinica', 'korab', 'probistip', 'gevgelija', 'krivapalanka', 'svetinikole', 'debarca', 'delcevo', 'demirhisar', 'radovis', 'novaci', 'crnagora', 'novoselo'] as const;
 export type CityId = (typeof CITY_IDS)[number];
 
 /** People living on each map, for the order of the city menu (largest first): the towns in the map's name, 2021 census
@@ -17,7 +17,7 @@ export const POPULATION: Record<CityId, number> = {
   kavadarci: 32038, kocani: 24632, radovis: 16690, gevgelija: 15156 + 5244, golobrdo: 14710, krivapalanka: 13481, delcevo: 13585, svetinikole: 13220, rostuse: 11735 + 872 + 212,
   negotino: 12488, probistip: 9760, vinica: 8584, berovo: 5850 + 2471, resen: 7904, demirhisar: 7260, batinci: 7267, kratovo: 5401,
   kamenica: 4368, krusevo: 4104, valandovo: 3671, brod: 3643, demirkapija: 2643, vevcani: 2343, debarca: 4410, dojran: 997 + 413,
-  medzitlija: 155, korab: 0, matka: 0, novaci: 0, crnagora: 0,
+  medzitlija: 155, korab: 0, matka: 0, novaci: 0, crnagora: 0, novoselo: 0,
 };
 /** The city menu's order (the owner's rule, 2026-11-28): these first, in this order; then the rest by POPULATION,
  *  the most people first; MENU_LAST at the very bottom. */
@@ -1483,6 +1483,85 @@ export const CITIES: Record<CityId, CitySpec> = {
     refillLabel: 'fire.refill.probistip',
     bestRaceKey: 'skopje.bestRace.probistip',
     banners: { fire: 'Пробиштип е спасен!', roll: 'Поздрав од Пробиштип!' },
+  },
+  novoselo: {
+    id: 'novoselo', name: 'Ново Село', code: '034', icon: './favicon-novoselo.svg',
+    files: { scene: './novoselo.json', terrainBin: './novoselo-terrain.bin', terrainJson: './novoselo-terrain.json' },
+    sceneBytes: 13.74e6,
+    views: {
+      center: { place: 'novoselo', ll: [41.41263, 22.88356], d: 650, polar: 0.82, az: 0.3 },
+      nssmolari: { place: 'nssmolari', ll: [41.36601, 22.89946], d: 900, polar: 1.0, az: 0.3 }, // Смоларски водопад in the forest above Смолари
+      nskoleshino: { place: 'nskoleshino', ll: [41.36944, 22.80686], d: 900, polar: 1.0, az: -0.3 }, // Колешински водопад above Колешино
+      nsbelasica: { place: 'nstumba', ll: [41.35000, 22.88000], d: 4000, polar: 1.1, az: 0 }, // Беласица's ridge to Тумба, from the north
+      nsbosilovo: { place: 'nsbosilovo', ll: [41.44104, 22.72806], d: 2500, polar: 1.0, az: 0.4 }, // Струмичко Поле at Босилово
+      overview: { ll: [41.45000, 22.84000], d: 26000, polar: 0.72, az: 0 }, // 26 km: the controls' limit
+    },
+    districts: [
+      ['Ново Село', 41.41263, 22.88356], ['Босилово', 41.44104, 22.72806, 30], ['Турново', 41.43928, 22.77713, 30], ['Моноспитово', 41.41469, 22.75258, 30],
+      ['Муртино', 41.41445, 22.72743, 30], ['Банско', 41.38544, 22.74768, 30], ['Габрово', 41.37650, 22.79406, 30], ['Колешино', 41.38014, 22.81533, 30],
+      ['Борисово', 41.37871, 22.82600, 30], ['Мокриево', 41.37618, 22.83530, 30], ['Мокрино', 41.37878, 22.85470, 30], ['Смолари', 41.37621, 22.90421, 30],
+      ['Дражево', 41.37268, 22.92091, 30], ['Самоилово', 41.40273, 22.90410, 30], ['Ново Коњарево', 41.39396, 22.94020, 30], ['Старо Коњарево', 41.36816, 22.95287, 30],
+      ['Бајково', 41.41838, 22.92760, 30], ['Бадолен', 41.44385, 22.95367, 30], ['Стиник', 41.46544, 22.92574, 30], ['Барбарево', 41.46376, 22.89694, 30],
+      ['Зубово', 41.40829, 22.83815, 30], ['Сушица', 41.44043, 22.83599, 30], ['Секирник', 41.43915, 22.79446, 30], ['Радово', 41.45034, 22.76717, 30],
+      ['Штука', 41.46763, 22.80909, 30], ['Иловица', 41.47298, 22.80408, 30], ['Бориево', 41.42166, 22.76592, 30], ['Еднокуќево', 41.43155, 22.73301, 30],
+      ['Робово', 41.43516, 22.70846, 30], ['Дабиље', 41.44236, 22.69181, 30], ['Сачево', 41.42061, 22.70015, 30], ['Свидовица', 41.39123, 22.69797, 30],
+      ['Куклиш', 41.40540, 22.66335, 30], ['Градско Балдовци', 41.42278, 22.66213, 30], ['Старо Балдовци', 41.46447, 22.74879, 30], ['Петралинци', 41.47035, 22.72656, 30],
+      ['Сарај', 41.47577, 22.70245, 30], ['Пиперево', 41.47268, 22.67481, 30], ['Просениково', 41.45940, 22.68207, 30], ['Гечерлија', 41.48609, 22.71425, 30],
+      ['Дрвош', 41.49644, 22.77235, 30], ['Чанаклија', 41.51514, 22.73186, 30], ['Нова Маала', 41.52590, 22.69994, 30], ['Доброшинци', 41.52529, 22.67649, 30],
+      ['Висока Маала', 41.55541, 22.68484, 30], ['Суви Лаки', 41.56091, 22.80893, 30], ['Двориште', 41.59011, 22.91429, 30], ['Кочули', 41.31116, 22.69621, 30],
+      ['Башибос', 41.30822, 22.69172, 30], ['Прстен', 41.31645, 22.66157, 30], ['Дорломбос', 41.33921, 22.66988, 30], ['Куртамзали', 41.29476, 22.69423, 30],
+      ['Џумабос', 41.29669, 22.68203, 30], ['Беласица', 41.33500, 22.80000, 150], ['Огражден', 41.53000, 22.86000, 150], ['Струмичко Поле', 41.44000, 22.78000, 150],
+    ],
+    labels: [
+      ['Смоларски водопад', 41.36601, 22.89946, 10, 'nssmolari'],
+      ['Колешински водопад', 41.36944, 22.80686, 10, 'nskoleshino'],
+      ['Габровски водопади', 41.37537, 22.78909, 10, 'nsgabrovo'],
+      ['Римски терми', 41.38245, 22.75380, 8, 'nsbansko'],
+      ['Сушички манастир', 41.44282, 22.84481, 12, 'nssusica'],
+      ['Новоселско Езеро', 41.42371, 22.88768, 6, 'nsezero'],
+      ['Езеро Турија', 41.57147, 22.66477, 6, 'nsturija'],
+      ['Тумба', 41.33845, 22.92755, 40, 'nstumba'],
+      ['Огражденец', 41.54080, 22.87479, 40, 'nsograzden'],
+      ['Струмица', 41.42500, 22.80000, 6, undefined, 'river'],
+    ],
+    route: [
+      ['Ново Село', 41.41263, 22.88356, 45, 'novoselo'],
+      ['Самоилово', 41.40273, 22.90410, 45],
+      ['Смоларски водопад', 41.36601, 22.89946, 50, 'nssmolari'],
+      ['Тумба', 41.33845, 22.92755, 80, 'nstumba'],
+      ['Мокрино', 41.37878, 22.85470, 45],
+      ['Колешински водопад', 41.36944, 22.80686, 50, 'nskoleshino'],
+      ['Габрово', 41.37650, 22.79406, 45],
+      ['Банско', 41.38544, 22.74768, 45, 'nsbanskovil'],
+      ['Кочули', 41.31116, 22.69621, 45],
+      ['Свидовица', 41.39123, 22.69797, 45],
+      ['Босилово', 41.44104, 22.72806, 45, 'nsbosilovo'],
+      ['Петралинци', 41.47035, 22.72656, 45],
+      ['Езеро Турија', 41.57147, 22.66477, 40, 'nsturija'],
+      ['Суви Лаки', 41.56091, 22.80893, 45],
+      ['Огражденец', 41.54080, 22.87479, 80, 'nsograzden'],
+      ['Стиник', 41.46544, 22.92574, 45],
+      ['Сушички манастир', 41.44282, 22.84481, 50, 'nssusica'],
+    ],
+    spots: [
+      ['ns.novoselo', 'Ново Село', 41.41263, 22.88356, 70, 'novoselo'],
+      ['ns.smolari', 'Смоларски водопад', 41.36601, 22.89946, 150, 'nssmolari'],
+      ['ns.belasica', 'Беласица', 41.33845, 22.92755, 500, 'nstumba'],
+      ['ns.bosilovo', 'Босилово', 41.44104, 22.72806, 200, 'nsbosilovo'],
+    ],
+    gliders: false,
+    buses: false, // no red ЈСП buses: Skopje only
+    terrainExag: 1, // true heights
+    treeThin: { ll: [41.41263, 22.88356], near: 3500, far: 8500, min: 0.1, grow: 1.6 },
+    sparseFar: 1500,
+    // Струмичко Поле: vegetables, early fruit, tobacco; a few vineyards
+    vineyards: 250, // m above the map's lowest point (114 m)
+    vineShare: 0.08,
+    walker: 'pejo',
+    snowLabel: 'weather.hills',
+    refillLabel: 'fire.refill.novoselo',
+    bestRaceKey: 'skopje.bestRace.novoselo',
+    banners: { fire: 'Ново Село е спасено!', roll: 'Поздрав од Ново Село!' },
   },
   crnagora: {
     id: 'crnagora', name: 'Скопска Црна Гора', code: '02', icon: './favicon-crnagora.svg',

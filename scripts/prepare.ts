@@ -691,6 +691,29 @@ const PREP: Record<CityName, CityPrep> = {
     maxLevels: 8,
     buildingTags: {},
   },
+  novoselo: {
+    old: null,
+    square: [41.41263, 22.88356], // the middle of Ново Село (a village: OSM has no square)
+    landmarks: {},
+    models: {},
+    placeNames: {},
+    placeIds: { nsbansko: 603405553, nssusica: 1383797698, nsezero: 158447517, nsturija: 209365704 },
+    placeNodes: {
+      novoselo: 540830511, nssmolari: 1916474196, nskoleshino: 1916491348, nsbosilovo: 540823164, nstumba: 5253858494,
+      nsograzden: 26864112, nsbanskovil: 1382116515, nsgabrovo: 9241892458, nsturnovo: 540846344, nsmonospitovo: 540842061,
+    },
+    nodeLL: {
+      540830511: [41.41263, 22.88356], 1916474196: [41.36601, 22.89946], 1916491348: [41.36944, 22.80686], // Ново Село, the Смолари and Колешино falls
+      540823164: [41.44104, 22.72806], 5253858494: [41.33845, 22.92755], 26864112: [41.54080, 22.87479], // Босилово, Тумба (1880 m), Огражденец (1748 m)
+      1382116515: [41.38544, 22.74768], 9241892458: [41.37537, 22.78909], 540846344: [41.43928, 22.77713], // Банско, the Габрово falls, Турново
+      540842061: [41.41469, 22.75258], // Моноспитово
+    },
+    tall: [],
+    mid: [],
+    squareBonus: false,
+    maxLevels: 4,
+    buildingTags: {},
+  },
   crnagora: {
     old: null,
     square: [42.10864, 21.41777], // Кучевиште by the municipality's hall (Чучер-Сандево; villages: OSM has no square)

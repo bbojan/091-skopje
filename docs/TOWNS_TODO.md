@@ -9,7 +9,7 @@ and 043 Демир Капија (developer Ристе Самарџиев). **Bui
 `city-valandovo`, developer Филип Калковалиев), 033 Виница (2026-11-28, branch `claude/city-vinica-3fcf8e`),
 042 Кораб (2026-11-28, branch `claude/city-korab-3dbf80`; badge and name unconfirmed), 032 Пробиштип (2026-11-28, branch
 `claude/city-probistip-e002cd`), 034 Гевгелија, Богданци (2026-11-28, branch `claude/city-gevgelija-bbf1a8`), 031 Крива Паланка
-(2026-11-28, branch `claude/city-krivapalanka-10d12c`), 032 Свети Николе (2026-12-04, on `develop`), 046 Славна Дебарца (2026-12-04, on `develop`), 033 Делчево (2026-12-04, on `develop`), 047 Демир Хисар (2026-12-04, on `develop`), 032 Радовиш (2026-12-04, on `develop`), 047 Новаци (2026-12-04, on `develop`), 02 Скопска Црна Гора (2026-12-04, on `develop`).
+(2026-11-28, branch `claude/city-krivapalanka-10d12c`), 032 Свети Николе (2026-12-04, on `develop`), 046 Славна Дебарца (2026-12-04, on `develop`), 033 Делчево (2026-12-04, on `develop`), 047 Демир Хисар (2026-12-04, on `develop`), 032 Радовиш (2026-12-04, on `develop`), 047 Новаци (2026-12-04, on `develop`), 02 Скопска Црна Гора (2026-12-04, on `develop`), 034 Ново Село (2026-12-04, on `develop`).
 Details in the first table below.
 
 ![Map extents: done (solid, ✓) and to do (dashed)](towns-map.png)
@@ -25,7 +25,7 @@ opens through the dev server. With `npm run dev` running:
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --window-size=1640,1330 --virtual-time-budget=8000 --screenshot=docs/towns-map.png http://localhost:5173/scripts/towns-map.html
 ```
 
-**To do: 20 new maps, 6 of them left** (Кочани, Меџитлија, Кратово, Штип, Струмица, Неготино, Демир Капија, Голо Брдо, Валандово, Виница, Кораб, Пробиштип, Гевгелија and Крива Паланка, Свети Николе, Славна Дебарца, Делчево, Демир Хисар, Радовиш, Новаци, Скопска Црна Гора built since; 37 maps finished on 2026-12-04), all edge to edge, no overlaps, the whole country covered. Largest first (km², official
+**To do: 20 new maps, 5 of them left** (Кочани, Меџитлија, Кратово, Штип, Струмица, Неготино, Демир Капија, Голо Брдо, Валандово, Виница, Кораб, Пробиштип, Гевгелија and Крива Паланка, Свети Николе, Славна Дебарца, Делчево, Демир Хисар, Радовиш, Новаци, Скопска Црна Гора, Ново Село built since; 38 maps finished on 2026-12-04), all edge to edge, no overlaps, the whole country covered. Largest first (km², official
 towns on it):
 
 | Map | ~km² | Towns | | Map | ~km² | Towns |
@@ -35,7 +35,7 @@ towns on it):
 | Мариово* | 1460 | — | | ~~Свети Николе~~ built | 580 | Свети Николе |
 | Кичево | 1160 | Кичево | | ~~Крива Паланка~~ built | 570 | Крива Паланка |
 | Стоби* | 1150 | — | | ~~Гевгелија~~ built | 510 | Гевгелија, Богданци |
-| Ново Село* | 1060 | — | | ~~Валандово~~ built | 410 | Валандово |
+| ~~Ново Село*~~ built | 1060 | — | | ~~Валандово~~ built | 410 | Валандово |
 | ~~Скопска Црна Гора*~~ built | 1010 | — | | ~~Пробиштип~~ built | 380 | Пробиштип |
 | ~~Новаци*~~ built | 970 | — | | ~~Неготино~~ built | 370 | Неготино |
 | ~~Радовиш~~ built | 900 | Радовиш | | ~~Кораб*~~ built | 370 | — |
@@ -185,14 +185,14 @@ bigger than its area suggests (dense villages: Тетово is 1100 km² and 16 
 | 21 | ~~Радовиш~~ built (2026-12-04, on `develop`) | 900 | Радовиш | 24 |
 | 22 | ~~Новаци*~~ built (2026-12-04, on `develop`) | 970 | — | 34 |
 | 23 | ~~Скопска Црна Гора*~~ built (2026-12-04, on `develop`) | 1010 | — | 33 |
-| 24 | Ново Село* | 1060 | — | 14 |
+| 24 | ~~Ново Село*~~ built (2026-12-04, on `develop`) | 1060 | — | 14 |
 | 25 | Стоби* | 1150 | — | 25 |
 | 26 | Кичево | 1160 | Кичево | 10 |
 | 27 | Мариово* | 1460 | — | 16 |
 | 28 | Велес | 1540 | Велес | 15 |
 | 29 | Куманово | 1620 | Куманово | 6 |
 
-\* working names. Next to build: the first row not struck through (Ново Село, 2026-12-04). The country view's
+\* working names. Next to build: the first row not struck through (Стоби, 2026-12-04). The country view's
 „Наскоро“ list (click the Македонија card) shows the planned maps in this order, sorted by the area of their zones in
 `src/zones.ts`.
 
@@ -202,7 +202,7 @@ Geofabrik extracts with `pbf2overpass.py` on the zone's box; ids `svetinikole`, 
 `data/greece.osm.pbf`, and the z15 terrain tiles of every zone in `data/terrarium`. A worker uses the raw file when its
 bbox and cuts match the zone, otherwise rebuilds it (NOTES.md item 58).
 
-## Finished (37 maps: 23 on the site, 14 on `develop` not released yet)
+## Finished (38 maps: 23 on the site, 15 on `develop` not released yet)
 
 | Map | Also on it | `?city=` | bbox (s, w, n, e) |
 |---|---|---|---|
@@ -236,6 +236,7 @@ bbox and cuts match the zone, otherwise rebuilds it (NOTES.md item 58).
 | 032 Радовиш (not released yet) | Радовишко Поле, Бучим and Тополничко Езеро, Плачковица with Лисец, Смиланци | `radovis` | 41.60, 22.32, 41.80, 22.82 (Делчево's corner cut) |
 | 047 Новаци (not released yet) | Добромири, Паралово, Бач, ТЕЦ Битола (its chimneys hand-built), Суводолско Езеро, the Црна, the slopes past the Greek border | `novaci` | 40.85, 21.40, 41.31, 21.63 (Меџитлија's south-east strip cut) |
 | 02 Скопска Црна Гора (not released yet) | Кучевиште, Чучер-Сандево, Бањане and their monasteries, Танушевци, Блаце and the Лепенец, Вратница, Теарце, Шар from Љуботен to Пескови | `crnagora` | 42.055, 20.72, 42.30, 21.525 (Тетово's and Матка's maps cut in the south, the n edge stepping along the Kosovo border) |
+| 034 Ново Село (not released yet) | Босилово and the east of Струмичко Поле, the Смолари, Колешино and Габрово waterfalls, Беласица to Тумба, the Roman baths at Банско, Сушички манастир, Огражден's south slopes, Езеро Турија | `novoselo` | 41.27, 22.66, 41.65, 23.02 (Радовиш's corner cut, the e and se edges stepping along the border) |
 
 ## Planned maps
 

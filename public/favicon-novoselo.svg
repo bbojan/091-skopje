@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Ново Село: the Смолари waterfall falling from Беласица's wooded ridge -->
+  <rect x="3" y="3" width="94" height="94" rx="14" fill="#f4ede0" stroke="#7a1f1a" stroke-width="6"/>
+  <path d="M8 60 L26 30 L40 40 L56 20 L74 34 L92 26 L92 60 Z" fill="#1f2a44"/>
+  <path d="M46 38 L54 38 L56 80 L44 80 Z" fill="#f4ede0"/>
+  <g fill="none" stroke="#1f2a44" stroke-width="2.5" stroke-linecap="round"><path d="M48 44 L48 74"/><path d="M52 46 L52 76"/></g>
+  <g fill="none" stroke="#7a1f1a" stroke-width="4" stroke-linecap="round"><path d="M12 86 L88 86"/><path d="M30 80 Q50 92 70 80"/></g>
+</svg>

@@ -1108,6 +1108,21 @@ day/night) and fun (airplane, ring race). Tagline: „Го добивме 091 С
    hidden pane, frames stepped by hand). Not checked: the F-15, firefighting and the race in play, the walking cards,
    switching memory, the Skopje pixel check (no shared code changed).
 
+66. **034 Ново Село** (2026-12-04, on `develop`, not released; 24th in the build order):
+   Ново Село (docs/TOWNS_TODO.md, 14; a working name): the box 41.27–41.65 N, 22.66–23.02 E, 20 m cells, 114–1887 m;
+   Радовиш's corner (41.60–41.65 N, 22.66–22.82 E) and four steps along the Bulgarian and Greek border (`SHAPES` in
+   src/zones.ts) `cut`; edge to edge with Струмица and Валандово (w), Дојран and Гевгелија (s), Радовиш (n) and Берово (n,
+   e of 22.82). Raw OSM from macedonia, bulgaria and greece .osm.pbf (`pbf2overpass.py`); after the cut 2,584 OSM buildings
+   and 2,809 roads, Overture adds 62,751 Microsoft outlines (the dense villages of the plain): 65,335 buildings, 13.7 MB,
+   the second-largest scene after Тетово. Езеро Турија (a reservoir at the north-west edge) is the refill; Новоселско
+   Езеро is labelled. OSM's Ѓаволски мост (an attraction way) is not in the download: not labelled. Fields on the farm
+   mask, a few vineyards (`vineShare` 0.08); no `treeLine` (Беласица is wooded to its top here). Views of the Смолари and
+   Колешино waterfalls, Беласица and Босилово; 17 race rings; four walking cards (src/i18n-towns24.ts). `POPULATION` 0
+   (a working name, like Новаци). Badge 034 (the plan; to be confirmed). Favicon: the waterfall falling from Беласица.
+   Checked: typecheck, build, the map in the browser (no console errors; views rendered with frames stepped by hand).
+   Not checked: the F-15, firefighting and the race in play, the walking cards, switching memory, phones (the scene is
+   large), the Skopje pixel check (no shared code changed).
+
 ## Country view (Nov 2026)
 
 - **What:** Macedonia, first in the city menu (a tile as tall as four cities, `.country-tile`), shows the whole country with every map's zone (`src/zones.ts`,
@@ -1397,6 +1412,7 @@ All saved settings are `localStorage` keys starting with `skopje.`, read once at
 | Best race time in Радовиш | `skopje.bestRace.radovis` | none |
 | Best race time in Новаци | `skopje.bestRace.novaci` | none |
 | Best race time in Скопска Црна Гора | `skopje.bestRace.crnagora` | none |
+| Best race time in Ново Село | `skopje.bestRace.novoselo` | none |
 
 The camera is not in storage: it is in the address bar (`#@lat,lon,distance,tilt°,heading°` or
 a view name), so a reload or a shared link restores it; without a hash the map opens on Плоштад.
