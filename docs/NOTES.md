@@ -1304,6 +1304,49 @@ Built in phases on branch `f15`, one commit each (the plan: [IDEAS.md](IDEAS.md)
   warm-up (one large mesh uploaded at once). Before the warm-up the first frame of the new map froze ~0.6 s.
 - Not done from the plan: building the chunks round the plane first; a binary data format.
 
+### F-15 streaming: lite maps (Dec 2026) — `CityOptions.lite` in `src/city.ts`
+- The plan: "F-15 streaming" in [IDEAS.md](IDEAS.md). Steps 1–4 built (step 4 below).
+- **Only a map the F-15 flies into is lite** (`loadCity` with a transit). Normal loads, and taking off in the F-15
+  on a normally loaded map, are exactly as before. Skopje's pixel check: all 9 views identical with the landmarks
+  group hidden in both runs; with it shown 21–89 px differed in center / overview, the moving gondola cabins
+  (new code against itself: 0 px).
+- **What lite leaves out or defers:** no sheds, parked cars, roof clutter, parapets, courtyard trees, traffic, buses,
+  paragliders; trees at density 0.45 (phones 0.25), a little larger; buildings, minarets, crosses and walls are
+  built per chunk on demand (`lazy.detail(k)`), each chunk's trees seeded by its own index (any chunk, any order);
+  two tree levels sharing one instance buffer (no far level).
+- **Streaming (`liteUpdate` in `makeLOD`):** per chunk an effective distance (straight ahead ×0.6, behind ×1.4);
+  buildings and trees within `detail`, detailed ground within `min(LOD.ground, detail)`, far-ground textures within
+  `tex` (full size within 1.5 × `detail`, a quarter of the size beyond; baked again larger when near); dropped at
+  1.25 × the radius. Jobs nearest first, `work` ms a frame (at least one job). Every chunk counts its bytes; over
+  `budget` all radii shrink (×0.97 a frame, down to 0.3), under 80 % they grow back. `LITE_DESKTOP` / `LITE_PHONE`
+  in `main.ts`; `__dbg.city.liteStats` (bytes, scale, chunks, longest job of each kind).
+- **When the F-15 stops** on a lite map (✕, Трка / Пожар off the jet are not handled yet, ejection landing) the map is
+  built again in full (`reloadFull()`, camera kept; after an ejection the walk starts there).
+- The fire mode's land-cover scan is now done on first use (`places()` in `fire.ts`, ~90 ms on Скопска Црна Гора),
+  for every load.
+- **Measured (2026-12-11, M-series Mac, dev server, pane hidden so frames throttled; CPU times are real):**
+  Скопје → Скопска Црна Гора (66 × 27 km, 28k buildings): the lite build's work ~0.35 s (a full load of that map:
+  948k trees, seconds); every load slice ≤ ~85 ms (the terrain stage's start and one extras slice; 134 / 166 ms
+  before slicing); streaming jobs ≤ 15 ms, `updateLOD` median 0.2 ms, p90 6.4 ms. Held: desktop ≤ ~290 MB of
+  geometry and textures, JS heap ~290 MB after GC (a full Скопје: ~1.7 GB); phone profile 38–85 MB, heap ~290 MB.
+- **Step 4, neighbour maps (`layers` in `main.ts`):** once a second, the nearest finished map ahead within `LAYERS.near`
+  (desktop 14 km, phones 7 km) whose files are downloaded is built lite in its own frame (`buildLayer`, 8 ms slices),
+  its group moved and scaled by lat / lon and the exaggeration and min height (`placeLayers`), clipped to *outside* the
+  current map (`city.setClip(rectPlanes(meta, true), true)`), its skirt hidden, streamed with the camera moved into its
+  frame (`updateLayers`, `LAYERS.work` ms, its own budget). The country ground sinks below it too (`setHoles`). At most
+  `LAYERS.max` (desktop 2, phones 1); dropped beyond `far` (24 / 12 km) unless ahead. At the edge `hop()` takes it over
+  (`adopting` → `loadCity` skips download, parse and build: `loadTimes.adopt`; `settle` puts it back into its own frame
+  when the transit ends); the lite map left behind stays as a neighbour map (`unloadParts`). Stopping the F-15 or any
+  other switch drops them all.
+- **Measured (step 4, desktop):** Скопска Црна Гора → Куманово taken over: `adopt` 0 ms, the switch ~145 ms of work
+  in all (extras, shaders); the old map then stood 1.2 km behind the plane at the border, no gap in a screenshot.
+  Building Куманово ahead still made long tasks of 57–229 ms (JSON.parse of 13.6 MB, the Terrain constructor,
+  assembleCity's coarse meshes: not sliced).
+- **Open:** building a neighbour map ahead blocks up to ~230 ms (parse / Terrain / assemble; per-chunk binary tiles,
+  step 5, would remove the parse); right after a hop the old full map is still in the heap until GC (phone profile read 1.1 GB once, then
+  ~290 MB); a 463 ms pause seen once after a hop on the phone profile (not traced: GC or the first frame); Трка / Пожар
+  switched on while the F-15 flies a lite map keep the lite map; step 4; a real iPhone.
+
 ### Radar — `src/radar.ts` (desktop only)
 - Top left of the flight HUD in F-15 mode, 200 px; hidden on phones and tablets (`body.mobile`) and in windows
   under 860 × 560. Macedonia at 4× the country view's zoom (~54 km across), heading up, N on the rim; prerendered

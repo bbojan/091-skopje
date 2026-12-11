@@ -69,6 +69,36 @@ in [NOTES.md](NOTES.md)); everything else is an idea, not planned yet.
 - Real ЈСП bus routes with line numbers and stops (✅ red ЈСП buses and a drivable
   double-decker exist; no routes or stops yet)
 
+## Planned with the owner (2026-12-11): F-15 streaming — maps built chunk by chunk, several at once
+
+Status (2026-12-11): steps 1–4 built ("F-15 streaming" in [NOTES.md](NOTES.md)); the switch at the edge stays but
+takes over the map built ahead (no fade, no build). Step 5 open.
+
+The owner: "a f15 mode where we can have better dynamic loading of other towns like streaming, but normal mode
+stays each town separate load as it is; it has to work nice on phones and not use over 1 GB of RAM on phone" and
+"you have to make a great optimization". Agreed: steps 1–4 now, step 5 only if phone measurements ask for it.
+Only while the F-15 flies; normal mode loads one map as today and Скопје stays pixel-identical (none of this runs
+outside F-15 mode).
+
+1. **Lite build profile (F-15 only):** no parked cars, people, traffic, sheds, walking collision, near labels; trees
+   at ~25 % density, one tree level; draped ground and roads only near the plane, the far-ground texture beyond.
+2. **Per-chunk seeds:** in the lite profile every 1 km chunk is seeded by its own index, so any chunk builds on
+   demand, nearest and straight ahead first, in slices ≤ 8 ms a frame.
+3. **A memory budget instead of "one map":** chunks resident within a radius plus a cone ahead, each counting its
+   bytes, the farthest behind dropped first; phones ~300 MB GPU + ~200 MB JS heap, radius ~5 km, 256 px far
+   textures; desktop ~1.2 GB, ~12 km. Over the budget the radius shrinks; the 100 m country terrain is always
+   underneath.
+4. **Several maps at once, no switch:** each map's data is a source building the chunks inside its own outline
+   (`inMap`); one shared frame by lat / lon with a floating origin; crossing a border only updates `?city=`, the
+   HUD name and the radar (no fade, loader or transit). Terrain exaggeration 1 for every map in this mode
+   (Скопје's 1.12 would make a seam). Ending F-15 mode (switch off, ejection) drops the streamed world and runs
+   `loadCity()` as today for the map below.
+5. *(later, if needed)* **Per-chunk binary tiles** from `prepare.ts` (`public/tiles/<city>/…`): only the tiles ahead
+   are downloaded, no full JSON parse while flying.
+
+Done means: no long task over 50 ms on a scripted turbo flight Скопје → Велес → Кавадарци → Битола on desktop and
+the phone profile; phone peak under 1 GB measured on a real iPhone; Скопје's pixel check unchanged in normal mode.
+
 ## Planned with the owner (2026-11-23): F-15 Eagle and flying from map to map — ✅ built in v26.0.0
 
 What was built, with the owner's additions (rockets, heat shimmer, sonic boom, contrails, afterburner kick,

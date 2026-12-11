@@ -641,7 +641,13 @@ export interface CityOptions {
   /** the F-15 flying in: the long stages (trees, pack) yield whenever this many ms have passed, so frames go on
    *  between slices; the result is the same (unset: one yield per stage) */
   sliceMs?: number;
+  /** F-15 streaming (docs/IDEAS.md, "F-15 streaming"): buildings and trees are not built at load but per chunk on
+   *  demand near the plane (`lazy.detail`), each chunk seeded by its own index; no sheds, parked cars, roof clutter or
+   *  courtyard trees; the far-ground textures are baked on demand too. Off: everything exactly as before. */
+  lite?: boolean;
 }
+/** one chunk's buildings and trees, built on demand (CityOptions.lite) */
+export interface ChunkDetail { build: GeoData | null; trees: Packed | null; forest: Packed | null; cyp: Packed | null }
 /** Trees in green areas (forest above all) at full density within `near` m of `ll`, thinning out
  *  smoothly to the share `min` at `far` m and beyond, drawn up to `grow` times larger there. */
 export interface TreeThin { ll: [lat: number, lon: number]; near: number; far: number; min: number; grow: number }
@@ -655,7 +661,7 @@ type TreeRec = [number, number, number, number];
 /** [x, z, angle, colour pick] */
 type CarRec = [number, number, number, number];
 /** instance matrices, colours, count */
-interface Packed { m: Float32Array; c: Float32Array; n: number }
+export interface Packed { m: Float32Array; c: Float32Array; n: number }
 interface PackedSet { hi: Packed; far: Packed }
 interface ChunkDesc {
   /** chunk index (j * CX + i) */
@@ -679,7 +685,9 @@ export interface CityDesc {
   /** rice paddies on the low farmland: [share, top] (CityOptions.rice) */
   rice: [number, number] | null;
   /** build one chunk's detailed terrain / draped ground (streaming builds them on demand) */
-  lazy: { terrainHi: (k: number) => GeoData; ground: (k: number) => GeoData | null };
+  lazy: { terrainHi: (k: number) => GeoData; ground: (k: number) => GeoData | null; detail?: (k: number) => ChunkDetail };
+  /** built with CityOptions.lite */
+  lite: boolean;
 }
 interface Chunk { i: number; j: number; cx: number; cz: number; build: Builder; trees: TreeRec[]; cyp: TreeRec[]; cars: CarRec[] }
 
@@ -703,6 +711,10 @@ export function* computeCitySteps(data: CityData, terrain: Terrain, opts: CityOp
   const T = (x: number, z: number) => terrain.at(x, z);
   // Kavadarci: the Луда Мара's channel is cut out of the terrain and the draped ground (river.ts)
   const canal = canalLayout(data, terrain), cut = canal?.cut;
+  // time slices for the F-15 flying in (opts.sliceMs): checked every 256 steps of the long loops below
+  const sliceMs = opts.sliceMs ?? 0;
+  let sliceT = performance.now(), sliceN = 0;
+  const due = () => sliceMs > 0 && (++sliceN & 255) === 0 && performance.now() - sliceT > sliceMs;
 
   // chunks
   const CX = Math.ceil(W / chunkSize), CZ = Math.ceil(H / chunkSize);
@@ -731,7 +743,8 @@ export function* computeCitySteps(data: CityData, terrain: Terrain, opts: CityOp
   const blockGrid = new PolyGrid(30);
   const roadGrid = new SegGrid(20);
   const buildings = data.buildings.filter((b) => !MODELLED_BUILDINGS.has(b.id)).map((b) => ({ ...b, poly: b.r.map(toPts) }));
-  for (const b of buildings) bGrid.add(b.poly, b);
+  if (sliceMs > 0) { yield 'terrain'; sliceT = performance.now(); }
+  for (const b of buildings) { bGrid.add(b.poly, b); if (due()) { yield 'terrain'; sliceT = performance.now(); } }
   const areas = data.areas.map((a) => ({ ...a, poly: a.r.map(toPts), painted: false }));
   for (const a of areas) if (['water', 'pool', 'pitch', 'clay', 'court', 'parking', 'plaza'].includes(a.k)) blockGrid.add(a.poly, a);
   if (canal) for (const r of canalPieces(canal)) blockGrid.add([r], null);
@@ -790,6 +803,7 @@ export function* computeCitySteps(data: CityData, terrain: Terrain, opts: CityOp
     blockGrid.add(around(at(-19.45, -17.5), ax, 14, 5), null);
   }
 
+  if (sliceMs > 0) { yield 'terrain'; sliceT = performance.now(); } // the spatial indices done: a frame
   // ---------------- terrain chunks + skirt
   const cellsPer = Math.round(chunkSize / terrain.cell);
   const cG = C(PAL.ground), cH = C(PAL.hill);
@@ -805,6 +819,7 @@ export function* computeCitySteps(data: CityData, terrain: Terrain, opts: CityOp
     const [, bz0, , bz1] = bbox(a.poly[0]);
     const ki = kindList.indexOf(a.k) + 1;
     const j0 = Math.max(0, Math.ceil((bz0 - terrain.z0) / terrain.cell)), j1 = Math.min(terrain.nz - 1, Math.floor((bz1 - terrain.z0) / terrain.cell));
+    if (sliceMs > 0 && performance.now() - sliceT > sliceMs) { yield 'terrain'; sliceT = performance.now(); }
     for (let j = j0; j <= j1; j++) {
       rowCrossings(a.poly, terrain.z0 + j * terrain.cell, xs);
       for (let s2 = 0; s2 + 1 < xs.length; s2 += 2) {
@@ -825,6 +840,7 @@ export function* computeCitySteps(data: CityData, terrain: Terrain, opts: CityOp
       const i0 = i * cellsPer, j0 = j * cellsPer;
       const i1 = Math.min(terrain.nx - 1, i0 + cellsPer), j1 = Math.min(terrain.nz - 1, j0 + cellsPer);
       if (i1 <= i0 || j1 <= j0) continue;
+      if (due()) { yield 'terrain'; sliceT = performance.now(); }
       const lo = dataFromGeo(terrain.lowGeometry(i0, j0, i1, j1, 3));
       const rect: Box = [terrain.x0 + i0 * terrain.cell, terrain.z0 + j0 * terrain.cell, terrain.x0 + i1 * terrain.cell, terrain.z0 + j1 * terrain.cell];
       terrainChunks.set(j * CX + i, { verts: [i0, j0, i1, j1], lo, rect });
@@ -1004,16 +1020,20 @@ export function* computeCitySteps(data: CityData, terrain: Terrain, opts: CityOp
   }
 
   yield 'ground';
+  const lite = !!opts.lite;
+  /** lite: the chunk being built on demand (every piece goes into it, wherever it stands) */
+  let liteB: Builder | null = null;
+  const target = (x: number, z: number): Builder => liteB ?? chunk(x, z).build;
   // ---------------- buildings
   const towers = data.towers.slice();
   const domes: { b: Building; ob: OBB; h: number; baseY: number }[] = [];
-  for (const b of buildings) {
+  const emitBuilding = (b: Building): void => {
     const rnd = mulberry32(b.id);
     const outer = b.poly[0];
     const fpArea = Math.abs(ringArea(outer));
     const ob = obb(outer);
-    if (!ob) continue;
-    const B = chunk(ob.c[0], ob.c[1]).build;
+    if (!ob) return;
+    const B = target(ob.c[0], ob.c[1]);
     // sit on the terrain: base at the lowest corner, height from the average
     let gMin = Infinity, gSum = 0;
     for (const [x, z] of outer) { const g = T(x, z); gMin = Math.min(gMin, g); gSum += g; }
@@ -1048,7 +1068,7 @@ export function* computeCitySteps(data: CityData, terrain: Terrain, opts: CityOp
     if (fort) { fcol = C(PAL.stone); roof = 'flat'; }
     const hasWin = b.h >= 2.4 && !ind && !fort && b.t !== 'roof' && b.t !== 'garage' && b.t !== 'carport';
     // parapet on flat roofs: walls rise above the roof, with an inner lip and cap
-    let pp = roof === 'flat' && b.t !== 'roof' && (b.lv >= 2 || ind) && fpArea > 60 && outer.length <= 80 ? 0.7 + rnd() * 0.35 : 0;
+    let pp = !lite && roof === 'flat' && b.t !== 'roof' && (b.lv >= 2 || ind) && fpArea > 60 && outer.length <= 80 ? 0.7 + rnd() * 0.35 : 0;
     const inner = pp ? insetRing(outer, 0.32) : null;
     if (!inner) pp = 0;
 
@@ -1125,14 +1145,14 @@ export function* computeCitySteps(data: CityData, terrain: Terrain, opts: CityOp
           }
         }
       }
-      if (ind && fpArea > 500) {
+      if (!lite && ind && fpArea > 500) {
         const ang = Math.atan2(ob.a[1], ob.a[0]);
         for (let off = -ob.W + 4; off < ob.W - 3; off += 7.5) {
           const x = ob.c[0] + ob.b[0] * off, z = ob.c[1] + ob.b[1] * off;
           if (pipPoly(x, z, b.poly)) B.box(x, z, h, ob.L * 1.5, 1.8, 0.55, ang, C('#c3d0dc'), NO);
         }
       }
-      if (roof === 'flat' && fpArea > 90 && b.t !== 'roof' && b.lv >= 2) {
+      if (!lite && roof === 'flat' && fpArea > 90 && b.t !== 'roof' && b.lv >= 2) {
         const n = Math.min(6, 1 + Math.floor((fpArea / 220) * rnd() + rnd() * 2));
         const ang = Math.atan2(ob.a[1], ob.a[0]);
         for (let k = 0; k < n; k++) {
@@ -1150,13 +1170,18 @@ export function* computeCitySteps(data: CityData, terrain: Terrain, opts: CityOp
           if (pipPoly(ob.c[0], ob.c[1], b.poly)) B.box(ob.c[0], ob.c[1], h, sx, sz, 2.6, ang, C(pick(PAL.flatRoof, rnd())).multiplyScalar(0.97), NO);
         }
       }
-      if (roof === 'dome') domes.push({ b, ob, h, baseY });
+      if (roof === 'dome') {
+        if (lite) emitDome({ b, ob, h, baseY });
+        else domes.push({ b, ob, h, baseY });
+      }
     }
-  }
+  };
+  if (!lite) for (const b of buildings) emitBuilding(b);
 
   yield 'buildings';
-  // ---------------- backyard sheds & parked cars (fuller blocks)
+  // ---------------- backyard sheds & parked cars (fuller blocks; not in lite)
   const occupied = new PointHash(2.5);
+  if (!lite) {
   const rsh = mulberry32(99);
   for (const b of buildings) {
     if (b.old || b.lv > 2 || b.t === 'industrial' || b.r[0].length > 24) continue;
@@ -1212,6 +1237,7 @@ export function* computeCitySteps(data: CityData, terrain: Terrain, opts: CityOp
           parkAt(x, z, ang);
         }
   }
+  } // !lite
 
   // domes, minarets, crosses
   const hemi = new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2);
@@ -1219,28 +1245,34 @@ export function* computeCitySteps(data: CityData, terrain: Terrain, opts: CityOp
   const cone = new THREE.ConeGeometry(1, 1, 14, 1, true);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const addCyl = (B: Builder, x: number, z: number, y: number, r: number, hgt: number, col: THREE.Color) => B.geometry(cyl, M.compose(V(x, y + hgt / 2, z), Q, V(r, hgt, r)), col);
-  for (const { b, ob, h, baseY } of domes) {
-    const B = chunk(ob.c[0], ob.c[1]).build;
-    B.yOff = baseY;
-    const rd = Math.min(Math.max(Math.min(ob.L, ob.W) * 0.62, 2.5), 13);
-    addCyl(B, ob.c[0], ob.c[1], h, rd * 0.92, rd * 0.35, C(b.w === 'mosque' ? PAL.minaret : PAL.stone));
-    B.geometry(hemi, M.compose(V(ob.c[0], h + rd * 0.35, ob.c[1]), Q, V(rd, rd * 0.85, rd)), C(PAL.dome));
-    if (b.w === 'mosque' && !towers.some((t) => Math.hypot(t.x - ob.c[0], t.z - ob.c[1]) < 35)) {
-      const p = [ob.c[0] + ob.a[0] * (ob.L + 2) + ob.b[0] * (ob.W - 1), ob.c[1] + ob.a[1] * (ob.L + 2) + ob.b[1] * (ob.W - 1)];
-      towers.push({ x: p[0], z: p[1], r: 1.5, h: b.h + 24, m: 1 });
-    }
-  }
-  for (const t of towers) {
-    const B = chunk(t.x, t.z).build;
+  type Tower = (typeof towers)[number];
+  function emitTower(t: Tower): void {
+    const B = target(t.x, t.z);
     B.yOff = T(t.x, t.z) - 0.5;
     const body = t.h - 5;
     addCyl(B, t.x, t.z, 0, t.r, body, C(PAL.minaret));
     addCyl(B, t.x, t.z, body * 0.78, t.r * 1.45, 0.7, C(PAL.minaret).multiplyScalar(0.95));
     B.geometry(cone, M.compose(V(t.x, body + 2.5, t.z), Q, V(t.r * 1.05, 5, t.r * 1.05)), C(PAL.lead));
   }
-  for (const cr of data.crosses || []) {
-    if (/Millennium|Милениум/.test(cr.name)) continue; // lattice model in landmarks.js
-    const B = chunk(cr.x, cr.z).build;
+  function emitDome({ b, ob, h, baseY }: (typeof domes)[number]): void {
+    const B = target(ob.c[0], ob.c[1]);
+    B.yOff = baseY;
+    const rd = Math.min(Math.max(Math.min(ob.L, ob.W) * 0.62, 2.5), 13);
+    addCyl(B, ob.c[0], ob.c[1], h, rd * 0.92, rd * 0.35, C(b.w === 'mosque' ? PAL.minaret : PAL.stone));
+    B.geometry(hemi, M.compose(V(ob.c[0], h + rd * 0.35, ob.c[1]), Q, V(rd, rd * 0.85, rd)), C(PAL.dome));
+    if (b.w === 'mosque' && !towers.some((t) => Math.hypot(t.x - ob.c[0], t.z - ob.c[1]) < 35)) {
+      const p = [ob.c[0] + ob.a[0] * (ob.L + 2) + ob.b[0] * (ob.W - 1), ob.c[1] + ob.a[1] * (ob.L + 2) + ob.b[1] * (ob.W - 1)];
+      const t = { x: p[0], z: p[1], r: 1.5, h: b.h + 24, m: 1 };
+      if (lite) emitTower(t); // into the same chunk, built again whenever the chunk is
+      else towers.push(t);
+    }
+  }
+  if (!lite) for (const d of domes) emitDome(d);
+  if (!lite) for (const t of towers) emitTower(t);
+  type Cross = NonNullable<CityData['crosses']>[number];
+  type Wall = CityData['walls'][number];
+  function emitCross(cr: Cross): void {
+    const B = target(cr.x, cr.z);
     B.yOff = T(cr.x, cr.z) - 0.5;
     const golden = /golden|злат/i.test(cr.name);
     const col = C(golden ? '#e8c35c' : '#f7f4ee');
@@ -1249,9 +1281,11 @@ export function* computeCitySteps(data: CityData, terrain: Terrain, opts: CityOp
     B.box(cr.x, cr.z, 3, t, t, h, 0, col, NO);
     B.box(cr.x, cr.z, 3 + h * 0.66, h * 0.46, t, t, 0, col, NO);
   }
+  const crossesBuilt = (data.crosses || []).filter((cr) => !/Millennium|Милениум/.test(cr.name)); // lattice model in landmarks.ts
+  if (!lite) for (const cr of crossesBuilt) emitCross(cr);
 
   // fortress walls (Kale)
-  for (const wl of data.walls) {
+  function emitWall(wl: Wall): void {
     const pts = toPts(wl.p);
     const col = C(PAL.stone);
     for (let i = 0; i < pts.length - 1; i++) {
@@ -1259,7 +1293,7 @@ export function* computeCitySteps(data: CityData, terrain: Terrain, opts: CityOp
       const len = Math.hypot(bx - ax, bz - az);
       if (len < 0.1) continue;
       const ga = T(ax, az), gb = T(bx, bz);
-      const B = chunk((ax + bx) / 2, (az + bz) / 2).build;
+      const B = target((ax + bx) / 2, (az + bz) / 2);
       B.yOff = Math.min(ga, gb) - 1;
       const wallH = wl.h + Math.abs(ga - gb) + 1, ang = Math.atan2(bz - az, bx - ax);
       B.box((ax + bx) / 2, (az + bz) / 2, 0, len + wl.w * 0.9, wl.w, wallH, ang, col, NO);
@@ -1274,17 +1308,15 @@ export function* computeCitySteps(data: CityData, terrain: Terrain, opts: CityOp
     }
     for (const [x, z] of pts) {
       if (!inside(x, z)) continue;
-      const B = chunk(x, z).build;
+      const B = target(x, z);
       B.yOff = T(x, z) - 1;
       B.box(x, z, 0, wl.w * 1.6, wl.w * 1.6, wl.h + 2.2, 0, col, NO);
     }
   }
+  if (!lite) for (const wl of data.walls) emitWall(wl);
 
   yield 'cars';
-  // time slices for the F-15 flying in (opts.sliceMs): checked every 256 steps of the long loops below
-  const sliceMs = opts.sliceMs ?? 0;
-  let sliceT = performance.now(), sliceN = 0;
-  const due = () => sliceMs > 0 && (++sliceN & 255) === 0 && performance.now() - sliceT > sliceMs;
+  sliceT = performance.now();
   // ---------------- trees
   const addTree = (list: 'trees' | 'cyp', x: number, z: number, r: number, v: number) => chunk(x, z)[list].push([x, z, r, v]);
   const placeOk = (x: number, z: number, d: number) =>
@@ -1307,6 +1339,7 @@ export function* computeCitySteps(data: CityData, terrain: Terrain, opts: CityOp
     h = Math.imul(h ^ (h >>> 15), 0x85ebca6b); h ^= h >>> 13;
     return (h >>> 0) / 4294967296;
   };
+  if (!lite) {
   const rndT = mulberry32(12345);
   for (let i = 0; i < data.trees.length; i += 2) {
     const x = data.trees[i], z = data.trees[i + 1];
@@ -1315,12 +1348,14 @@ export function* computeCitySteps(data: CityData, terrain: Terrain, opts: CityOp
   }
   // Kavadarci: plane trees along the Луда Мара's promenades
   if (canal) for (const [x, z] of canalTrees(canal)) if (placeOk(x, z, 4)) addTree('trees', x, z, 2.6 + rndT() * 1.2, rndT());
+  } // !lite
   // [spacing, probability, cypress share, radius min, radius span]
   const DENS: Record<string, [step: number, prob: number, cypress: number, rMin: number, rSpan: number]> = {
     park: [6.5, 0.86, 0.1, 2.8, 2.2], wood: [9.5, 0.92, 0.04, 4.2, 2.6], scrub: [12, 0.45, 0, 1.8, 1.6],
     grass: [10, 0.38, 0.05, 2.8, 2.0], cemetery: [7, 0.7, 0.5, 2.6, 1.5], fortress: [12, 0.28, 0.3, 2.8, 1.8],
     campus: [14, 0.22, 0.08, 2.8, 2.0], play: [12, 0.3, 0, 2.6, 1.6],
   };
+  if (!lite) {
   for (const a of areas) {
     const d = DENS[a.k];
     if (!d) continue;
@@ -1400,6 +1435,7 @@ export function* computeCitySteps(data: CityData, terrain: Terrain, opts: CityOp
       const rad = isC ? 1.1 + ri() * 0.5 : 2.3 + ri() * 1.8;
       if (occupied.tryAdd(px, pz, rad * 1.3)) addTree(isC ? 'cyp' : 'trees', px, pz, rad, ri());
     }
+  } // !lite
 
   yield 'trees';
   // ---------------- pack per-chunk instance data
@@ -1455,13 +1491,120 @@ export function* computeCitySteps(data: CityData, terrain: Terrain, opts: CityOp
     out.push(d);
     if (sliceMs > 0 && performance.now() - sliceT > sliceMs) { yield 'trees'; sliceT = performance.now(); } // still labelled trees: 'pack' ends it
   }
+  // ---------------- lite (F-15 streaming): what each chunk holds, built on demand by detail(k)
+  let detail: ((k: number) => ChunkDetail) | undefined;
+  if (lite) {
+    const push = <T,>(m: Map<number, T[]>, k: number, v: T) => { const l = m.get(k); if (l) l.push(v); else m.set(k, [v]); };
+    const bBy = new Map<number, Building[]>(), tBy = new Map<number, Tower[]>(), cBy = new Map<number, Cross[]>(), wBy = new Map<number, Wall[]>();
+    for (const b of buildings) { const p = b.poly[0][0]; if (p) push(bBy, chunkKey(p[0], p[1]), b); }
+    for (const t of towers) push(tBy, chunkKey(t.x, t.z), t);
+    for (const cr of crossesBuilt) push(cBy, chunkKey(cr.x, cr.z), cr);
+    for (const wl of data.walls) if (wl.p.length >= 2) push(wBy, chunkKey(wl.p[0], wl.p[1]), wl);
+    const oTrees = new Map<number, number[]>(); // OSM trees by chunk (index into data.trees)
+    for (let i = 0; i < data.trees.length; i += 2) push(oTrees, chunkKey(data.trees[i], data.trees[i + 1]), i);
+    const aBy = new Map<number, number[]>(); // green areas by the chunks their box reaches
+    areas.forEach((a, ai) => {
+      if (!DENS[a.k] || (a.k === 'grass' && a.a < 250)) return;
+      const [x0, z0, x1, z1] = bbox(a.poly[0]);
+      const k0 = chunkKey(x0, z0), k1 = chunkKey(x1, z1);
+      for (let j = Math.floor(k0 / CX); j <= Math.floor(k1 / CX); j++) for (let i = k0 % CX; i <= k1 % CX; i++) push(aBy, j * CX + i, ai);
+    });
+    const sBy = new Map<number, [RoadInfo, number][]>(); // street-tree road segments by the chunk of their midpoint
+    for (const r of roadList) {
+      if (!(r.kind === 'minor' || r.kind === 'major' || r.kind === 'ped')) continue;
+      for (let i = 0; i < r.pts.length - 1; i++) push(sBy, chunkKey((r.pts[i][0] + r.pts[i + 1][0]) / 2, (r.pts[i][1] + r.pts[i + 1][1]) / 2), [r, i]);
+    }
+    const treesOf = (k: number): { trees: TreeRec[]; cyp: TreeRec[] } => {
+      const i = k % CX, j = Math.floor(k / CX);
+      const rx0 = -halfW + i * chunkSize, rz0 = -halfH + j * chunkSize, rx1 = Math.min(rx0 + chunkSize, halfW), rz1 = Math.min(rz0 + chunkSize, halfH);
+      const res = { trees: [] as TreeRec[], cyp: [] as TreeRec[] };
+      const occ = new PointHash(2.5);
+      const ok = (x: number, z: number, d: number) => inside(x, z, 4) && !bGrid.hit(x, z, 1.2) && !blockGrid.hit(x, z) && !roadGrid.near(x, z, 0.4) && occ.tryAdd(x, z, d);
+      const rT = mulberry32(k * 2654435761 + 12345);
+      for (const ti of oTrees.get(k) ?? []) {
+        const x = data.trees[ti], z = data.trees[ti + 1];
+        if (rT() > density + 0.25) continue;
+        if (inside(x, z, 3) && !bGrid.hit(x, z) && occ.tryAdd(x, z, 3)) res.trees.push([x, z, 2.6 + rT() * 1.6, rT()]);
+      }
+      for (const ai of aBy.get(k) ?? []) {
+        const a = areas[ai], [step0, prob, cypressP, rMin, rSpan] = DENS[a.k];
+        const step = step0 / Math.sqrt(density);
+        const rr = mulberry32(k * 92821 + ai * 7919 + 1);
+        const forest = a.k === 'wood';
+        const cross: number[] = [];
+        for (let z = rz0 + rr() * step * 0.5; z < rz1; z += step) {
+          rowCrossings(a.poly, z, cross);
+          for (let s = 0; s + 1 < cross.length; s += 2) {
+            const sx0 = Math.max(cross[s], rx0), sx1 = Math.min(cross[s + 1], rx1);
+            if (sx1 <= sx0) continue;
+            // on the chunk's own grid (the same spots whichever chunk is built first)
+            for (let x = rx0 + Math.ceil((sx0 - rx0) / step) * step + rr() * step * 0.5; x < sx1; x += step) {
+              if (rr() > prob) continue;
+              const px = Math.min(Math.max(x + (rr() - 0.5) * step * 0.9, cross[s] + 0.6), cross[s + 1] - 0.6);
+              const pz = z + (rr() - 0.5) * step * 0.6;
+              const isC = rr() < cypressP;
+              let rad = (isC ? 1.1 + rr() * 0.7 : rMin + rr() * rSpan) * 1.15; // fewer, a little larger
+              if (thin) {
+                const keep = thinKeep(thin, px, pz);
+                if (keep < 1) {
+                  if (hash01(px, pz) > keep) continue;
+                  rad *= Math.min(thin.grow, keep ** -0.25);
+                }
+              }
+              if (opts.treeLine !== undefined) {
+                const over = T(px, pz) - opts.treeLine + 150;
+                if (over > 0 && hash01(pz, px) * 150 < over) continue;
+              }
+              if (!ok(px, pz, isC ? 2.2 : rad * (forest ? 1.25 : 1.15))) continue;
+              (isC ? res.cyp : res.trees).push([px, pz, rad, forest ? -rr() - 0.001 : rr()]);
+            }
+          }
+        }
+      }
+      const rs2 = mulberry32(k * 40503 + 777);
+      for (const [r, si] of sBy.get(k) ?? []) {
+        const off = r.w / 2 + (r.kind === 'ped' ? 1.2 : 2.0);
+        const [ax, az] = r.pts[si], [bx, bz] = r.pts[si + 1];
+        const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz);
+        if (len < 4) continue;
+        const nx = -dz / len, nz = dx / len;
+        for (let t = 4; t < len - 3; t += 8.5)
+          for (const sd of [-1, 1]) {
+            if (rs2() > (r.kind === 'major' ? 0.6 : 0.42) * density) continue;
+            const px = ax + (dx / len) * t + nx * off * sd, pz = az + (dz / len) * t + nz * off * sd;
+            const rad = 2.2 + rs2() * 1.4;
+            if (!inside(px, pz, 4) || bGrid.hit(px, pz, 1.6) || blockGrid.hit(px, pz) || roadGrid.near(px, pz, 0.2) || !occ.tryAdd(px, pz, 5)) continue;
+            res.trees.push([px, pz, rad, rs2()]);
+          }
+      }
+      return res;
+    };
+    detail = (k: number): ChunkDetail => {
+      const B = (liteB = new Builder(true));
+      try {
+        for (const b of bBy.get(k) ?? []) emitBuilding(b);
+        for (const t of tBy.get(k) ?? []) emitTower(t);
+        for (const cr of cBy.get(k) ?? []) emitCross(cr);
+        for (const wl of wBy.get(k) ?? []) emitWall(wl);
+      } finally { liteB = null; }
+      const tr = treesOf(k);
+      const one = (list: TreeRec[], cols: readonly string[], fcols: readonly string[], hs: (r: number, sy: number) => number) => (list.length ? packTrees(list, cols, fcols, hs) : null);
+      return {
+        build: B.empty ? null : B.build(),
+        trees: one(tr.trees.filter((t) => t[3] >= 0), PAL.trees, PAL.forest, blobH),
+        forest: one(tr.trees.filter((t) => t[3] < 0), PAL.trees, PAL.forest, blobH),
+        cyp: one(tr.cyp, PAL.cypress, PAL.cypress, cypH),
+      };
+    };
+  }
   yield 'pack';
   return {
     chunks: out,
     skirt: skirt.build(),
     roadList: roadList.map((r) => ({ k: r.k, w: r.w, b: r.b, kind: r.kind, pts: r.pts })),
     stats: { buildings: buildings.length, trees: treeCount, parked: carCount, roads: roadList.length, chunks: terrainChunks.size },
-    lazy: { terrainHi, ground: buildGround },
+    lazy: { terrainHi, ground: buildGround, detail },
+    lite,
     vine: !!farm,
     vineShare: opts.vineShare ?? 0.52,
     rice: opts.rice ?? null,
@@ -1563,9 +1706,42 @@ export function assembleCity(desc: CityDesc, opts: CityOptions) {
   };
 
   const lodChunks: LodChunk[] = [];
+  // lite (F-15 streaming): a chunk's buildings and trees made on demand; two tree levels sharing one instance buffer
+  const plainLo = desc.lite ? new THREE.MeshLambertMaterial({ color: C(PAL.ground).lerp(C(PAL.hill), 0.5), clippingPlanes }) : null;
+  const detailOps: DetailOps | null = desc.lite && desc.lazy.detail ? {
+    plain: plainLo!,
+    make(L: LodChunk): number {
+      const d = desc.lazy.detail!(L.k);
+      let bytes = 0;
+      const objs: THREE.Object3D[] = [];
+      if (d.build) {
+        for (const a of Object.values(d.build.a)) bytes += a.byteLength;
+        const m = new THREE.Mesh(geoFromData(d.build), facadeMat);
+        m.castShadow = m.receiveShadow = true;
+        objs.push(m);
+      }
+      const sets: [Packed | null, THREE.BufferGeometry, THREE.BufferGeometry][] = [[d.trees, blobMid, blobLo], [d.forest, blobMid, blobLo], [d.cyp, cypHi, cypLo]];
+      for (const [pk, hiGeo, loGeo] of sets) {
+        if (!pk) continue;
+        bytes += pk.m.byteLength + pk.c.byteLength;
+        const hi = inst(hiGeo, treeMat, pk);
+        L.hi.push(hi);
+        L.lo.push(share(hi, loGeo, treeMat));
+      }
+      for (const m of [...objs, ...L.hi, ...L.lo]) group.add(m);
+      L.det = objs;
+      return bytes;
+    },
+    drop(L: LodChunk): void {
+      for (const m of L.det ?? []) { m.removeFromParent(); (m as THREE.Mesh).geometry.dispose(); }
+      for (const m of L.hi) { m.removeFromParent(); m.dispose(); }
+      for (const m of L.lo) m.removeFromParent(); // shares the buffers of its hi twin
+      L.det = null; L.hi = []; L.lo = [];
+    },
+  } : null;
   for (const d of desc.chunks) {
     // (mesh creation order matters: three.js breaks depth ties by object id)
-    const L: LodChunk = { k: d.k, rect: d.rect, y: d.y, terrainHi: d.terrainHi ? new THREE.Mesh(geoFromData(d.terrainHi), groundMat) : null, terrainLo: new THREE.Mesh(geoFromData(d.terrainLo), groundMat), ground: null, tex: null, hi: [], lo: [], far: [] };
+    const L: LodChunk = { k: d.k, rect: d.rect, y: d.y, terrainHi: d.terrainHi ? new THREE.Mesh(geoFromData(d.terrainHi), groundMat) : null, terrainLo: new THREE.Mesh(geoFromData(d.terrainLo), plainLo ?? groundMat), ground: null, tex: null, hi: [], lo: [], far: [], det: null, bytes: [0, 0, 0], texRes: 0 };
     if (L.terrainHi) { L.terrainHi.receiveShadow = true; group.add(L.terrainHi); }
     L.terrainLo.receiveShadow = true;
     L.terrainLo.visible = false;
@@ -1598,11 +1774,23 @@ export function assembleCity(desc: CityDesc, opts: CityOptions) {
     for (const m of [...L.hi, ...L.lo, ...L.far]) group.add(m);
     lodChunks.push(L);
   }
-  group.add(new THREE.Mesh(geoFromData(desc.skirt), new THREE.MeshLambertMaterial({ vertexColors: true })));
+  const skirt = new THREE.Mesh(geoFromData(desc.skirt), new THREE.MeshLambertMaterial({ vertexColors: true }));
+  group.add(skirt);
 
-  const lod = makeLOD(lodChunks, group, clippingPlanes, groundMat, desc.lazy, !!opts.stream, desc.vine, desc.vineShare, desc.rice);
+  // the clipping can change later (F-15 streaming: a neighbour map is clipped to outside the current one)
+  const clip = { planes: clippingPlanes, inter: false };
+  const mats: THREE.Material[] = [groundMat, facadeMat, treeMat, carMat, ...(plainLo ? [plainLo] : [])];
+  const lod = makeLOD(lodChunks, group, clip, groundMat, desc.lazy, !!opts.stream || desc.lite, desc.vine, desc.vineShare, desc.rice, detailOps);
   // Object.assign keeps lod's getters live (a spread would copy their values once)
-  return Object.assign(lod, { group, roadList: desc.roadList, stats: desc.stats });
+  return Object.assign(lod, {
+    group, skirt, roadList: desc.roadList, stats: desc.stats,
+    /** new clipping planes for all of the city's materials; `inter`: clipped only where inside all of them (to
+     *  outside a rectangle) */
+    setClip(planes: THREE.Plane[], inter: boolean): void {
+      clip.planes = planes; clip.inter = inter;
+      for (const m of [...mats, ...lod.farMaterials()]) { m.clippingPlanes = planes; m.clipIntersection = inter; m.needsUpdate = true; }
+    },
+  });
 }
 
 // LOD switching, far-ground baking and (memory saver) streaming of the detailed ground.
@@ -1622,15 +1810,27 @@ interface LodChunk {
   hi: THREE.InstancedMesh[];
   lo: THREE.InstancedMesh[];
   far: THREE.InstancedMesh[];
+  /** lite: the chunk's buildings (made on demand; its trees are in hi / lo), null while not made */
+  det: THREE.Object3D[] | null;
+  /** lite: bytes held by [detailed ground, buildings and trees, far-ground texture] */
+  bytes: [number, number, number];
+  /** lite: the far-ground texture's size (small further out, baked again larger when the plane comes near) */
+  texRes: number;
 }
+/** lite (F-15 streaming): makes / drops a chunk's buildings and trees; `plain`: the coarse terrain's material
+ *  before its far-ground texture is baked */
+interface DetailOps { make(L: LodChunk): number; drop(L: LodChunk): void; plain: THREE.Material }
 
 export type City = ReturnType<typeof assembleCity>;
 
-function makeLOD(lodChunks: LodChunk[], group: THREE.Group, clippingPlanes: THREE.Plane[] | undefined, groundMat: THREE.Material, lazy: CityDesc['lazy'], streamAtStart: boolean, vine: boolean, vineShare: number, rice: [number, number] | null) {
+const geoBytes = (d: GeoData | null): number => (d ? Object.values(d.a).reduce((s, a) => s + a.byteLength, 0) + (d.index?.byteLength ?? 0) : 0);
+
+function makeLOD(lodChunks: LodChunk[], group: THREE.Group, clip: { planes: THREE.Plane[] | undefined; inter: boolean }, groundMat: THREE.Material, lazy: CityDesc['lazy'], streamAtStart: boolean, vine: boolean, vineShare: number, rice: [number, number] | null, detailOps: DetailOps | null = null) {
   let stream = streamAtStart;
   // build / drop one chunk's detailed terrain and draped ground
   function buildHi(L: LodChunk): void {
-    L.terrainHi = new THREE.Mesh(geoFromData(lazy.terrainHi(L.k)), groundMat);
+    const th = lazy.terrainHi(L.k);
+    L.terrainHi = new THREE.Mesh(geoFromData(th), groundMat);
     L.terrainHi.receiveShadow = true;
     group.add(L.terrainHi);
     const g = lazy.ground(L.k);
@@ -1639,10 +1839,12 @@ function makeLOD(lodChunks: LodChunk[], group: THREE.Group, clippingPlanes: THRE
       L.ground.receiveShadow = true;
       group.add(L.ground);
     }
+    L.bytes[0] = geoBytes(th) + geoBytes(g);
   }
   function dropHi(L: LodChunk): void {
     for (const m of [L.terrainHi, L.ground]) if (m) { m.removeFromParent(); m.geometry.dispose(); }
     L.terrainHi = L.ground = null;
+    L.bytes[0] = 0;
   }
   /** the draped ground covers the whole chunk in one colour (a chunk of open water) */
   function oneColour(g: THREE.BufferGeometry, rect: Box): boolean {
@@ -1654,23 +1856,12 @@ function makeLOD(lodChunks: LodChunk[], group: THREE.Group, clippingPlanes: THRE
     for (let i = 0; i + 2 < p.count; i += 3) a2 += Math.abs((p.getX(i + 1) - p.getX(i)) * (p.getZ(i + 2) - p.getZ(i)) - (p.getX(i + 2) - p.getX(i)) * (p.getZ(i + 1) - p.getZ(i)));
     return a2 / 2 >= (rect[2] - rect[0]) * (rect[3] - rect[1]) * 0.995;
   }
-  // Bake each chunk's draped ground (land use + roads) into a texture for the
-  // coarse far-away terrain, so distant chunks cost a few thousand triangles.
-  // `sparseVerts` > 0: chunks whose draped ground has fewer vertices than that (bare hills: land cover
-  // only, no streets) get a texture of half the size, a quarter of the memory
-  function bakeGround(renderer: THREE.WebGLRenderer, res = 512, sparseVerts = 0): void {
+  interface BakeTools { renderer: THREE.WebGLRenderer; res: number; sparseVerts: number; bakeScene: THREE.Scene; cam: THREE.OrthographicCamera; bigs: Map<number, THREE.WebGLRenderTarget>; copyMat: THREE.ShaderMaterial; qScene: THREE.Scene; qCam: THREE.Camera }
+  function bakeTools(renderer: THREE.WebGLRenderer, res: number, sparseVerts: number): BakeTools {
     const bakeScene = new THREE.Scene();
     bakeScene.overrideMaterial = new THREE.MeshBasicMaterial({ vertexColors: true });
     const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 6000);
     cam.up.set(0, 0, -1);
-    const prevTarget = renderer.getRenderTarget();
-    // one shared multisampled 2x target per size, box-downsampled into each chunk texture
-    const bigs = new Map<number, THREE.WebGLRenderTarget>();
-    const bigFor = (r: number) => {
-      let b = bigs.get(r);
-      if (!b) { b = new THREE.WebGLRenderTarget(r * 2, r * 2, { samples: 4 }); b.texture.colorSpace = THREE.SRGBColorSpace; bigs.set(r, b); }
-      return b;
-    };
     const copyMat = new THREE.ShaderMaterial({
       uniforms: { t: { value: null as THREE.Texture | null } },
       vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
@@ -1681,50 +1872,82 @@ function makeLOD(lodChunks: LodChunk[], group: THREE.Group, clippingPlanes: THRE
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), copyMat);
     quad.frustumCulled = false;
     qScene.add(quad);
-    const qCam = new THREE.Camera();
-    for (const L of lodChunks) {
-      const [x0, z0, x1, z1] = L.rect;
-      const temp = !L.terrainHi; // streaming: build it just for the bake
-      if (temp) buildHi(L);
-      const hiMesh = L.terrainHi!;
-      const sparse = sparseVerts > 0 && (L.ground?.geometry.attributes.position?.count ?? 0) < sparseVerts;
-      // one colour everywhere (open water: Ohrid's lake): a tiny texture holds it as well
-      const r = sparseVerts > 0 && L.ground && oneColour(L.ground.geometry, L.rect) ? 16 : sparse ? res / 2 : res, big = bigFor(r);
-      copyMat.uniforms.t.value = big.texture;
-      const rt = new THREE.WebGLRenderTarget(r, r, { depthBuffer: false });
-      rt.texture.colorSpace = THREE.SRGBColorSpace;
-      rt.texture.generateMipmaps = true;
-      rt.texture.minFilter = THREE.LinearMipmapLinearFilter;
-      rt.texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-      cam.left = -(x1 - x0) / 2; cam.right = (x1 - x0) / 2; cam.top = (z1 - z0) / 2; cam.bottom = -(z1 - z0) / 2;
-      cam.position.set(cx, 3000, cz);
-      cam.lookAt(cx, 0, cz);
-      cam.updateProjectionMatrix();
-      bakeScene.add(hiMesh);
-      if (L.ground) bakeScene.add(L.ground);
-      const hv = hiMesh.visible, gv = L.ground ? L.ground.visible : false;
-      hiMesh.visible = true;
-      if (L.ground) L.ground.visible = true;
-      renderer.setRenderTarget(big);
-      renderer.setClearColor(PAL.ground, 1);
-      renderer.clear();
-      renderer.render(bakeScene, cam);
-      renderer.setRenderTarget(rt);
-      renderer.render(qScene, qCam);
-      hiMesh.visible = hv;
-      if (L.ground) L.ground.visible = gv;
-      group.add(hiMesh);
-      if (L.ground) group.add(L.ground);
-      if (temp) dropHi(L);
-      L.tex = rt;
-      const far = new THREE.MeshLambertMaterial({ map: rt.texture, clippingPlanes });
-      far.onBeforeCompile = (sh) => groundShader(sh, false, vine, vineShare, rice);
-      far.customProgramCacheKey = () => (vine ? (rice ? 'ground-far-vine-rice-v1' : 'ground-far-vine-v1') : 'ground-far-v2');
-      L.terrainLo.material = far;
-    }
-    for (const b of bigs.values()) b.dispose();
-    copyMat.dispose();
+    // one shared multisampled 2x target per size, box-downsampled into each chunk texture
+    return { renderer, res, sparseVerts, bakeScene, cam, bigs: new Map(), copyMat, qScene, qCam: new THREE.Camera() };
+  }
+  function freeTools(t: BakeTools): void {
+    for (const b of t.bigs.values()) b.dispose();
+    t.bigs.clear();
+    t.copyMat.dispose();
+  }
+  function bakeOne(t: BakeTools, L: LodChunk, res = t.res): void {
+    const { renderer, sparseVerts, bakeScene, cam, bigs, copyMat, qScene, qCam } = t;
+    const bigFor = (r: number) => {
+      let b = bigs.get(r);
+      if (!b) { b = new THREE.WebGLRenderTarget(r * 2, r * 2, { samples: 4 }); b.texture.colorSpace = THREE.SRGBColorSpace; bigs.set(r, b); }
+      return b;
+    };
+    const [x0, z0, x1, z1] = L.rect;
+    const temp = !L.terrainHi; // streaming: build it just for the bake
+    if (temp) buildHi(L);
+    const hiMesh = L.terrainHi!;
+    const sparse = sparseVerts > 0 && (L.ground?.geometry.attributes.position?.count ?? 0) < sparseVerts;
+    // one colour everywhere (open water: Ohrid's lake): a tiny texture holds it as well
+    const r = sparseVerts > 0 && L.ground && oneColour(L.ground.geometry, L.rect) ? 16 : sparse ? res / 2 : res, big = bigFor(r);
+    copyMat.uniforms.t.value = big.texture;
+    const rt = new THREE.WebGLRenderTarget(r, r, { depthBuffer: false });
+    rt.texture.colorSpace = THREE.SRGBColorSpace;
+    rt.texture.generateMipmaps = true;
+    rt.texture.minFilter = THREE.LinearMipmapLinearFilter;
+    rt.texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    cam.left = -(x1 - x0) / 2; cam.right = (x1 - x0) / 2; cam.top = (z1 - z0) / 2; cam.bottom = -(z1 - z0) / 2;
+    cam.position.set(cx, 3000, cz);
+    cam.lookAt(cx, 0, cz);
+    cam.updateProjectionMatrix();
+    bakeScene.add(hiMesh);
+    if (L.ground) bakeScene.add(L.ground);
+    const hv = hiMesh.visible, gv = L.ground ? L.ground.visible : false;
+    hiMesh.visible = true;
+    if (L.ground) L.ground.visible = true;
+    renderer.setRenderTarget(big);
+    renderer.setClearColor(PAL.ground, 1);
+    renderer.clear();
+    renderer.render(bakeScene, cam);
+    renderer.setRenderTarget(rt);
+    renderer.render(qScene, qCam);
+    hiMesh.visible = hv;
+    if (L.ground) L.ground.visible = gv;
+    group.add(hiMesh);
+    if (L.ground) group.add(L.ground);
+    if (temp) dropHi(L);
+    L.tex = rt;
+    L.texRes = res;
+    L.bytes[2] = Math.round(r * r * 4 * 1.34);
+    const far = new THREE.MeshLambertMaterial({ map: rt.texture, clippingPlanes: clip.planes });
+    if (clip.inter) far.clipIntersection = true;
+    far.onBeforeCompile = (sh) => groundShader(sh, false, vine, vineShare, rice);
+    far.customProgramCacheKey = () => (vine ? (rice ? 'ground-far-vine-rice-v1' : 'ground-far-vine-v1') : 'ground-far-v2');
+    L.terrainLo.material = far;
+  }
+  /** lite: frees a chunk's far-ground texture (the coarse terrain goes back to one plain colour) */
+  function dropTex(L: LodChunk): void {
+    if (!L.tex || !detailOps) return;
+    (L.terrainLo.material as THREE.Material).dispose();
+    L.terrainLo.material = detailOps.plain;
+    L.tex.dispose();
+    L.tex = null;
+    L.bytes[2] = 0;
+  }
+  // Bake each chunk's draped ground (land use + roads) into a texture for the
+  // coarse far-away terrain, so distant chunks cost a few thousand triangles.
+  // `sparseVerts` > 0: chunks whose draped ground has fewer vertices than that (bare hills: land cover
+  // only, no streets) get a texture of half the size, a quarter of the memory
+  function bakeGround(renderer: THREE.WebGLRenderer, res = 512, sparseVerts = 0): void {
+    const prevTarget = renderer.getRenderTarget();
+    const t = bakeTools(renderer, res, sparseVerts);
+    for (const L of lodChunks) bakeOne(t, L);
+    freeTools(t);
     renderer.setRenderTarget(prevTarget);
     renderer.setClearColor(0x000000, 0);
   }
@@ -1736,7 +1959,79 @@ function makeLOD(lodChunks: LodChunk[], group: THREE.Group, clippingPlanes: THRE
   // streaming queue: chunks that need their detailed ground, nearest first
   const want: { L: LodChunk; d: number }[] = [];
   let pending = false;
+
+  // ---------------- lite (F-15 streaming): everything per chunk on demand, within a memory budget
+  /** radii (m), work per frame (ms), budget (bytes of geometry and textures) */
+  const LITE = { detail: 6000, tex: 20000, work: 6, budget: 900e6 };
+  let liteScale = 1, liteTools: BakeTools | null = null, liteBytes = 0;
+  const liteQ: { L: LodChunk; d: number; job: 0 | 1 | 2 }[] = [];
+  /** the longest single job of each kind so far, ms: [detailed ground, buildings and trees, far-ground texture] */
+  const jobMax = [0, 0, 0];
+  const fwd = new THREE.Vector3();
+  function liteUpdate(camera: THREE.Camera): void {
+    const ops = detailOps!;
+    const p = camera.position;
+    camera.getWorldDirection(fwd);
+    const fl = Math.hypot(fwd.x, fwd.z) || 1, fx = fwd.x / fl, fz = fwd.z / fl;
+    const Rd = LITE.detail * liteScale, Rt = LITE.tex * liteScale, Rg = Math.min(LOD.ground * liteScale, Rd);
+    liteQ.length = 0;
+    let bytes = 0;
+    for (const L of lodChunks) {
+      const [x0, z0, x1, z1] = L.rect;
+      tmp.set(Math.min(Math.max(p.x, x0), x1), L.y, Math.min(Math.max(p.z, z0), z1));
+      const d = p.distanceTo(tmp);
+      // ahead counts as nearer, behind as further (straight ahead ×0.6, straight behind ×1.4)
+      const cx = (x0 + x1) / 2 - p.x, cz = (z0 + z1) / 2 - p.z, h = Math.hypot(cx, cz) || 1;
+      const de = d * (1 - (0.4 * (cx * fx + cz * fz)) / h);
+      if (!L.det && de < Rd) liteQ.push({ L, d: de, job: 1 });
+      else if (L.det && de > Rd * 1.25) { ops.drop(L); L.bytes[1] = 0; }
+      if (!L.terrainHi && de < Rg) liteQ.push({ L, d: de, job: 0 });
+      else if (L.terrainHi && de > Rg * 1.25) dropHi(L);
+      // far-ground textures: full size within ~1.5 × the buildings' radius, a sixteenth of the memory beyond
+      // (baked again larger when the plane comes near: a texture shows where there is no detailed ground)
+      const near = de < Rd * 1.5, res = liteTools ? (near ? liteTools.res : liteTools.res / 4) : 0;
+      if (liteTools && de < Rt && (!L.tex || (near && L.texRes < res))) liteQ.push({ L, d: de * 0.7, job: 2 }); // the far view is what shows first
+      else if (L.tex && (de > Rt * 1.25 || (L.texRes > res && de > Rd * 2.2))) dropTex(L);
+      const lvl = d < LOD.treesHi ? 0 : 1;
+      for (const m of L.hi) m.visible = lvl === 0;
+      for (const m of L.lo) m.visible = lvl === 1;
+      if (L.terrainHi) L.terrainHi.visible = true;
+      if (L.ground) L.ground.visible = true;
+      L.terrainLo.visible = !L.terrainHi;
+      bytes += L.bytes[0] + L.bytes[1] + L.bytes[2];
+    }
+    liteQ.sort((a, b) => a.d - b.d);
+    const t0 = performance.now();
+    let done = 0;
+    const prevTarget = liteTools ? liteTools.renderer.getRenderTarget() : null;
+    for (const { L, d, job } of liteQ) {
+      const tj = performance.now();
+      if (done > 0 && tj - t0 > LITE.work) break;
+      const before = L.bytes[job];
+      if (job === 0) { if (!L.terrainHi) { buildHi(L); L.terrainLo.visible = false; } }
+      else if (job === 1) L.bytes[1] = ops.make(L);
+      else {
+        const res = d / 0.7 < LITE.detail * liteScale * 1.5 ? liteTools!.res : liteTools!.res / 4;
+        if (L.tex) dropTex(L);
+        bakeOne(liteTools!, L, res);
+      }
+      bytes += L.bytes[job] - before;
+      jobMax[job] = Math.max(jobMax[job], performance.now() - tj);
+      done++;
+    }
+    if (liteTools && liteQ.some((q, i) => i < done && q.job === 2)) {
+      liteTools.renderer.setRenderTarget(prevTarget);
+      liteTools.renderer.setClearColor(0x000000, 0);
+    }
+    pending = done < liteQ.length;
+    liteBytes = bytes;
+    // over the budget: everything comes in closer; well under it: back out, slowly
+    if (bytes > LITE.budget) liteScale = Math.max(0.3, liteScale * 0.97);
+    else if (bytes < LITE.budget * 0.8 && liteScale < 1) liteScale = Math.min(1, liteScale * 1.004);
+  }
+
   function updateLOD(camera: THREE.Camera): void {
+    if (detailOps) { liteUpdate(camera); return; }
     const p = camera.position;
     want.length = 0;
     for (const L of lodChunks) {
@@ -1773,6 +2068,8 @@ function makeLOD(lodChunks: LodChunk[], group: THREE.Group, clippingPlanes: THRE
   }
   return {
     updateLOD, bakeGround, setLODScale,
+    /** the baked far-ground materials in use */
+    farMaterials: (): THREE.Material[] => lodChunks.filter((L) => L.tex).map((L) => L.terrainLo.material as THREE.Material),
     /** detailed ground still waiting to be built: call updateLOD again next frame */
     get streamPending(): boolean { return pending; },
     /** memory saver on/off (off builds the missing chunks progressively) */
@@ -1780,8 +2077,22 @@ function makeLOD(lodChunks: LodChunk[], group: THREE.Group, clippingPlanes: THRE
     get streaming(): boolean { return stream; },
     /** how many chunks have their detailed ground built (for checks) */
     get hiChunks(): number { return lodChunks.filter((L) => L.terrainHi).length; },
+    /** lite (F-15 streaming): radii (m), work per frame (ms), memory budget (bytes); the renderer and the
+     *  far-ground texture size for baking on demand */
+    setLite(o: { detail: number; tex: number; work: number; budget: number; renderer: THREE.WebGLRenderer; res: number; sparseVerts: number }): void {
+      Object.assign(LITE, { detail: o.detail, tex: o.tex, work: o.work, budget: o.budget });
+      if (!liteTools) liteTools = bakeTools(o.renderer, o.res, o.sparseVerts);
+      pending = true;
+    },
+    get lite(): boolean { return !!detailOps; },
+    /** lite: bytes of geometry and textures held now, the radius scale the budget allows, chunks with buildings */
+    get liteStats(): { bytes: number; scale: number; detail: number; ground: number; tex: number; jobMax: number[] } {
+      return { bytes: liteBytes, scale: liteScale, jobMax: jobMax.map(Math.round), detail: lodChunks.filter((L) => L.det).length, ground: lodChunks.filter((L) => L.terrainHi).length, tex: lodChunks.filter((L) => L.tex).length };
+    },
     /** frees the baked far-ground targets (the meshes in `group` are disposed by whoever removes it) */
     dispose(): void {
+      if (liteTools) { freeTools(liteTools); liteTools = null; }
+      detailOps?.plain.dispose();
       for (const L of lodChunks) { L.tex?.dispose(); L.tex = null; }
       lodChunks.length = 0;
       want.length = 0;

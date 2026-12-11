@@ -153,6 +153,11 @@ function governQuality(dt: number): void {
 /** Everything built while loading; null until the city is ready. */
 interface World {
   spec: CitySpec;
+  /** built for the F-15 flying in (docs/IDEAS.md, "F-15 streaming"): buildings, trees and far ground per chunk on
+   *  demand within a memory budget, no traffic; rebuilt in full when the F-15 stops */
+  lite: boolean;
+  /** the map's data (kept: a lite map becomes a neighbour map when the F-15 flies on) */
+  data: CityData;
   /** ends the window listeners of the city's flight, bus and walking */
   abort: AbortController;
   terrain: Terrain;
@@ -263,6 +268,10 @@ let hopAhead: Ahead | null = null;
 /** every map the prediction sees ahead (desktop: also ±45°), downloading or not: the radar marks the waiting ones */
 let hopSeen = new Set<CityId>();
 let hopCheck = 0;
+/** F-15 streaming (lite maps): radii round the plane (m; ahead counts nearer), main-thread work per frame (ms) and the
+ *  budget of geometry and textures (bytes; over it the radii shrink). Phones: the whole tab well under 1 GB. */
+const LITE_DESKTOP = { detail: 6000, tex: 20000, work: 6, budget: 900e6 };
+const LITE_PHONE = { detail: 2600, tex: 9000, work: 4, budget: 260e6 };
 const BUILD_S = MOBILE ? 15 : 5; // a guess at building a map, s (docs/NOTES.md "Load times per step": 1–5 s desktop)
 let hopping = false;
 /** the map being built while the F-15 flies into it */
@@ -309,6 +318,7 @@ function hopPredict(w: World): void {
   // a download starts when the edge is closer than twice (download + build)
   const want = found.filter((a) => a.eta < 2 * (prefetch.seconds(a.id) + BUILD_S)).sort((a, b) => a.eta - b.eta).map((a) => a.id);
   prefetch.want(want);
+  layersPredict(w, found);
 }
 /** the HUD chip: the map ahead, its download, ✓ when ready; hidden when nothing lies ahead */
 function hopChip(): void {
@@ -319,12 +329,121 @@ function hopChip(): void {
   const pr = prefetch.progress(a.id), n = Math.round(pr * 4);
   setText('fly-next', `→ ${CITIES[a.id].name.split(', ')[0]} ${pr >= 1 ? '✓' : '▓'.repeat(n) + '░'.repeat(4 - n)}`);
 }
+// ---------------- F-15 streaming, step 4 (docs/IDEAS.md): the maps ahead built lite round the current one, each in
+// its own frame placed by lat / lon (its group moved and scaled), clipped to outside the current map, its chunks
+// streamed with a camera in its frame; at the edge the plane's map becomes the current one without a new build
+interface Layer { id: CityId; spec: CitySpec; data: CityData; terrain: Terrain; meta: MapMeta; city: City; cam: THREE.PerspectiveCamera }
+const layers = new Map<CityId, Layer>();
+let layerBuilding: CityId | null = null;
+/** how many neighbour maps, built within `near` m ahead, dropped beyond `far` m; their memory budget (each) */
+const LAYERS = MOBILE ? { max: 1, near: 7000, far: 12000, budget: 110e6, work: 2 } : { max: 2, near: 14000, far: 24000, budget: 450e6, work: 3 };
+/** a neighbour map being taken over as the current one (hop → loadCity) */
+let adopting: Layer | null = null;
+/** the taken-over map's group, put back into its own frame when the transit ends */
+let settle: { layer: Layer; planes: THREE.Plane[] } | null = null;
+/** the neighbour maps' rectangles in the current map's frame (the country's ground sinks below them) */
+let layerHoles: [number, number, number, number][] = [];
+const layerCamFor = () => new THREE.PerspectiveCamera(camera.fov, camera.aspect, camera.near, camera.far);
+/** a map's rectangle as clipping planes: keeping its inside, or (outside) clipping it away (with clipIntersection) */
+function rectPlanes(m: MapMeta, outside: boolean): THREE.Plane[] {
+  const hw = m.w / 2 + 0.5, hh = m.h / 2 + 0.5, k = outside ? -1 : 1;
+  return [new THREE.Plane(new THREE.Vector3(1, 0, 0), k * hw), new THREE.Plane(new THREE.Vector3(-1, 0, 0), k * hw), new THREE.Plane(new THREE.Vector3(0, 0, 1), k * hh), new THREE.Plane(new THREE.Vector3(0, 0, -1), k * hh)];
+}
+/** every neighbour map moved into the current map's frame (after a switch, or a new one built) */
+function placeLayers(): void {
+  const w = world;
+  if (!w) return;
+  const c = w.meta, outside = rectPlanes(c, true);
+  layerHoles = [];
+  for (const L of layers.values()) {
+    const n = L.meta, g = L.city.group, sx = c.kx / n.kx, sz = c.ky / n.ky;
+    g.scale.set(sx, w.spec.terrainExag / L.spec.terrainExag, sz);
+    g.position.set((n.lon0 - c.lon0) * c.kx, (L.terrain.min - w.terrain.min) * w.spec.terrainExag, (c.lat0 - n.lat0) * c.ky);
+    g.updateMatrixWorld(true);
+    L.city.setClip(outside, true);
+    layerHoles.push([g.position.x - (n.w / 2) * sx, g.position.z - (n.h / 2) * sz, g.position.x + (n.w / 2) * sx, g.position.z + (n.h / 2) * sz]);
+  }
+  if (cground && cgroundFor === w) cground.setHoles(layerHoles);
+}
+function dropLayer(L: Layer): void {
+  layers.delete(L.id);
+  scene.remove(L.city.group);
+  L.city.dispose();
+  disposeTree(L.city.group);
+  layerHoles = [];
+  placeLayers();
+}
+function clearLayers(): void {
+  for (const L of [...layers.values()]) dropLayer(L);
+  adopting = null; settle = null;
+}
+/** a neighbour map built lite from its downloaded files, a few ms a frame */
+async function buildLayer(id: CityId, files: MapFiles): Promise<void> {
+  layerBuilding = id;
+  try {
+    const spec = CITIES[id], dec = new TextDecoder();
+    const data = JSON.parse(dec.decode(files.scene)) as CityData;
+    await nextFrame();
+    const tm = JSON.parse(dec.decode(files.terrainJson)) as TerrainMeta;
+    const terrain = new Terrain(tm, new Uint16Array(files.terrainBin), spec.terrainExag);
+    await nextFrame();
+    const steps = computeCitySteps(data, terrain, { density: MOBILE ? 0.25 : 0.45, stream: true, lite: true, treeThin: spec.treeThin, treeLine: spec.treeLine, vineyards: spec.vineyards, vineShare: spec.vineShare, rice: spec.rice, sliceMs: 8 });
+    let desc: CityDesc;
+    for (;;) {
+      const r = steps.next();
+      if (r.done) { desc = r.value; break; }
+      await nextFrame();
+      if (!world?.flight.jet) return; // the F-15 has landed meanwhile
+    }
+    desc.meta = data.meta;
+    const city = assembleCity(desc, { clippingPlanes: [], stream: true });
+    city.setLite({ ...(MOBILE ? LITE_PHONE : LITE_DESKTOP), budget: LAYERS.budget, work: LAYERS.work, renderer, res: MOBILE ? 256 : 512, sparseVerts: spec.sparseFar ?? 0 });
+    city.skirt.visible = false;
+    if (MOBILE || lowTier) city.setLODScale((MOBILE ? 0.65 : 1) * (lowTier ? 0.6 : 1));
+    if (!world?.flight.jet || layers.has(id) || world.spec.id === id) { disposeTree(city.group); city.dispose(); return; }
+    scene.add(city.group);
+    layers.set(id, { id, spec, data, terrain, meta: data.meta, city, cam: layerCamFor() });
+    placeLayers();
+  } catch (e) {
+    console.warn('neighbour map', id, e);
+  } finally { layerBuilding = null; }
+}
+/** the neighbour maps streamed round the camera, each with the camera moved into its frame */
+function updateLayers(cam: THREE.Camera): void {
+  for (const L of layers.values()) {
+    if (L === adopting) continue;
+    L.cam.matrixWorld.copy(L.city.group.matrixWorld).invert().multiply(cam.matrixWorld);
+    L.cam.matrixWorld.decompose(L.cam.position, L.cam.quaternion, L.cam.scale);
+    L.city.updateLOD(L.cam);
+  }
+}
+/** once a second while the F-15 flies: neighbour maps built ahead, dropped far behind */
+function layersPredict(w: World, found: Ahead[]): void {
+  const p = w.flight.pos;
+  const dist = (L: Layer) => {
+    const g = L.city.group, hw = (L.meta.w / 2) * g.scale.x, hh = (L.meta.h / 2) * g.scale.z;
+    return Math.hypot(Math.max(0, Math.abs(p.x - g.position.x) - hw), Math.max(0, Math.abs(p.z - g.position.z) - hh));
+  };
+  const ahead = new Set(found.map((a) => a.id));
+  for (const L of [...layers.values()]) if (L !== adopting && dist(L) > LAYERS.far && !ahead.has(L.id)) dropLayer(L);
+  while (layers.size > LAYERS.max) {
+    const far = [...layers.values()].filter((L) => L !== adopting).sort((a, b) => dist(b) - dist(a))[0];
+    if (!far) break;
+    dropLayer(far);
+  }
+  if (layerBuilding || layers.size >= LAYERS.max) return;
+  const a = found.filter((f) => f.dist < LAYERS.near && !layers.has(f.id) && prefetch.has(f.id)).sort((x, y) => x.dist - y.dist)[0];
+  const files = a ? prefetch.take(a.id) : null;
+  if (a && files) void buildLayer(a.id, files);
+}
 /** the plane has left this map for a finished one whose files are here: switch, the flight carried over */
 async function hop(id: CityId): Promise<void> {
   const w = world;
   if (!w || hopping || loading) return;
-  const files = prefetch.take(id);
-  if (!files && !prefetch.tooBig(id)) return; // not downloaded yet
+  const layer = layers.get(id) ?? null;
+  const files = layer ? null : prefetch.take(id);
+  if (!layer && !files && !prefetch.tooBig(id)) return; // not downloaded yet
+  adopting = layer; // built already round this map (F-15 streaming): no new build
   hopping = true;
   hopTarget = id;
   const f = w.flight, p = f.pos;
@@ -337,7 +456,9 @@ async function hop(id: CityId): Promise<void> {
     // fly on over the country's ground while the next map builds in time slices (no fade)
     const ground = cground;
     transit = { flight: f, ground, abort: w.abort, meta: w.meta };
-    ground.setSink(false); // the map is about to go: no pit where it was (and over a map cut out of it, true heights)
+    // the map is about to go: no pit where it was (and over a map cut out of it, true heights); a lite map stays as a
+    // neighbour map (F-15 streaming), so the ground keeps sinking below it
+    ground.setSink(w.lite);
     f.setGround((x, z) => ground.height(x, z));
     f.setEdgeOpen(() => true);
   } else {
@@ -346,7 +467,7 @@ async function hop(id: CityId): Promise<void> {
   }
   try {
     await switchCity(id);
-    if (transit && world?.spec.id === id) await warmUp(world, transit);
+    if (transit && world?.spec.id === id && !settle) await warmUp(world, transit);
   } finally {
     const tr = transit;
     if (tr) {
@@ -360,6 +481,20 @@ async function hop(id: CityId): Promise<void> {
       tr.abort.abort();
       ink.setClipping(mapPlanes);
     }
+    // the map taken over: back into its own frame, its own clipping; the others round it
+    if (settle) {
+      const { layer, planes } = settle;
+      settle = null;
+      layers.delete(layer.id);
+      layer.city.group.position.set(0, 0, 0);
+      layer.city.group.scale.set(1, 1, 1);
+      layer.city.group.updateMatrixWorld(true);
+      layer.city.setClip(planes, false);
+      layer.city.skirt.visible = true;
+      layer.city.setLite({ ...(MOBILE ? LITE_PHONE : LITE_DESKTOP), renderer, res: MOBILE ? 256 : 512, sparseVerts: layer.spec.sparseFar ?? 0 });
+    }
+    adopting = null;
+    placeLayers();
     const c = hopCarry;
     hopCarry = null;
     hopping = false;
@@ -390,7 +525,8 @@ async function warmUp(w: World, tr: NonNullable<typeof transit>): Promise<void> 
   w.city.updateLOD(cam);
   // memory saver (on by default on phones): the detailed ground is built near the camera on demand; build it round
   // where the plane comes in now (loadCity's first round used the old map's camera)
-  for (let k = 0; k < 400 && w.city.streamPending; k++) { await nextFrame(); w.city.updateLOD(cam); }
+  // (lite: what is near and ahead in the first ~second; the rest streams in while the plane flies on)
+  for (let k = 0, n = w.lite ? 60 : 400; k < n && w.city.streamPending; k++) { await nextFrame(); w.city.updateLOD(cam); }
   const keep = new Set<THREE.Object3D>([f.plane, tr.ground.mesh, ...SCENE_BASE]);
   const tops = scene.children.filter((o) => !keep.has(o));
   const items = tops.flatMap((o) => (o === w.city.group ? o.children : [o]));
@@ -437,7 +573,8 @@ function transitFrame(dt: number): void {
   const h = f.hud;
   flyStats.textContent = `${h.kmh} ${t('u.kmh')} · ${h.alt} ${t('u.m')}`;
   if (soundOn) sound.update(dt, { mode: 'fly', speed: THREE.MathUtils.clamp((h.kmh - 662) / 1988, 0, 1), tractor: false, jet: true, burner: THREE.MathUtils.clamp((h.kmh - 1325) / 1325, 0, 1), dropping: false, scooping: false, fire: 0, rain: wxNow.rain, night: timeNow.night, near: 0 });
-  const shown = new Set<THREE.Object3D>([f.plane, tr.ground.mesh, sun.target, ...SCENE_BASE]);
+  updateLayers(camera);
+  const shown = new Set<THREE.Object3D>([f.plane, tr.ground.mesh, sun.target, ...SCENE_BASE, ...[...layers.values()].map((L) => L.city.group)]);
   const hidden = scene.children.filter((o) => !shown.has(o) && o.visible);
   for (const o of hidden) o.visible = false;
   ink.setClipping([]);
@@ -455,7 +592,8 @@ function hopUpdate(dt: number, w: World): void {
   if (inMap(w.spec.id, lat, lon)) return;
   const id = mapAt(lat, lon, w.spec.id);
   if (!id) return;
-  if (prefetch.has(id) || prefetch.tooBig(id)) void hop(id);
+  if (layers.has(id) || prefetch.has(id) || prefetch.tooBig(id)) void hop(id);
+  else if (layerBuilding === id) return; // being built round this map: switched when done
   else if (prefetch.progress(id) === 0) prefetch.want([id]); // over the next map already: get it now
 }
 /** the map's clipping planes (the ink's normal pass is clipped to them, except while the country's ground shows) */
@@ -482,6 +620,7 @@ function showCountryGround(on: boolean, x = 0, z = 0): void {
         cgroundLoading = false;
         if (world !== w) return; // another map by now: built on the next frame
         cground = createCountryGround({ data, meta: w.meta, exag: w.spec.terrainExag, base: w.terrain.min, mobile: MOBILE });
+        cground.setHoles(layerHoles); // below the neighbour maps too (F-15 streaming)
         if (!radar && !MOBILE) radar = createRadar({ data, canvas: $<HTMLCanvasElement>('radar') }); // desktop only: no room on phones
         cgroundFor = w;
         scene.add(cground.mesh);
@@ -514,74 +653,94 @@ async function loadCity(spec: CitySpec): Promise<void> {
   let tMark = t0;
   const mark = (k: string) => { const n = performance.now(); loadTimes[k] = Math.round((loadTimes[k] ?? 0) + n - tMark); loadMax[k] = Math.max(loadMax[k] ?? 0, Math.round(n - tMark)); tMark = n; };
   showProgress('download', 0);
-  // the F-15 flying in: the files were downloaded while it flew (src/hop.ts)
-  const pre = hopFiles?.id === spec.id ? hopFiles.files : null;
-  hopFiles = null;
-  let data: CityData, tm: TerrainMeta, tb: ArrayBuffer;
-  if (pre) {
-    const dec = new TextDecoder();
-    data = JSON.parse(dec.decode(pre.scene)) as CityData;
-    tm = JSON.parse(dec.decode(pre.terrainJson)) as TerrainMeta;
-    tb = pre.terrainBin;
-    mark('parse');
+  // the F-15 flying in: the lite build (src/city.ts, CityOptions.lite); normal loads exactly as before
+  const lite = !!transit;
+  // a neighbour map built already round the last one (F-15 streaming): taken over, no new build
+  const adopt = adopting?.id === spec.id ? adopting : null;
+  adopting = null;
+  let data: CityData, terrain: Terrain, city: City, planes: THREE.Plane[];
+  if (adopt) {
+    ({ data, terrain, city } = adopt);
+    planes = rectPlanes(data.meta, false);
+    settle = { layer: adopt, planes }; // back into its own frame when the transit ends (hop)
+    mark('adopt');
   } else {
-    const terrainP = Promise.all([
-      fetch(spec.files.terrainJson).then((r) => r.json() as Promise<TerrainMeta>),
-      fetch(spec.files.terrainBin).then((r) => r.arrayBuffer()),
-    ]);
-    data = await fetchJSON<CityData>(spec.files.scene, (f) => showProgress('download', f * 0.95), spec.sceneBytes, () => mark('download'));
-    mark('parse');
-    [tm, tb] = await terrainP;
-    mark('download');
-  }
-  showProgress('download', 1);
-  await nextFrame();
-  mark('yield');
-  // build on the main thread in stages, letting the progress bar repaint between them
-  // (a background worker gets throttled to a fraction of this speed)
-  const terrain = new Terrain(tm, new Uint16Array(tb), spec.terrainExag);
-  const steps = computeCitySteps(data, terrain, { density: MOBILE ? 0.5 : 1, stream: memorySaver, treeThin: spec.treeThin, treeLine: spec.treeLine, vineyards: spec.vineyards, vineShare: spec.vineShare, rice: spec.rice, sliceMs: transit ? 12 : undefined });
-  let desc: CityDesc;
-  for (;;) {
-    const r = steps.next();
-    if (r.done) { desc = r.value; mark('pack'); break; }
-    mark(r.value);
-    showProgress(r.value, 1);
+    // the F-15 flying in: the files were downloaded while it flew (src/hop.ts)
+    const pre = hopFiles?.id === spec.id ? hopFiles.files : null;
+    hopFiles = null;
+    let tm: TerrainMeta, tb: ArrayBuffer;
+    if (pre) {
+      const dec = new TextDecoder();
+      data = JSON.parse(dec.decode(pre.scene)) as CityData;
+      tm = JSON.parse(dec.decode(pre.terrainJson)) as TerrainMeta;
+      tb = pre.terrainBin;
+      mark('parse');
+    } else {
+      const terrainP = Promise.all([
+        fetch(spec.files.terrainJson).then((r) => r.json() as Promise<TerrainMeta>),
+        fetch(spec.files.terrainBin).then((r) => r.arrayBuffer()),
+      ]);
+      data = await fetchJSON<CityData>(spec.files.scene, (f) => showProgress('download', f * 0.95), spec.sceneBytes, () => mark('download'));
+      mark('parse');
+      [tm, tb] = await terrainP;
+      mark('download');
+    }
+    showProgress('download', 1);
     await nextFrame();
     mark('yield');
+    // build on the main thread in stages, letting the progress bar repaint between them
+    // (a background worker gets throttled to a fraction of this speed)
+    terrain = new Terrain(tm, new Uint16Array(tb), spec.terrainExag);
+    const steps = computeCitySteps(data, terrain, { density: lite ? (MOBILE ? 0.25 : 0.45) : MOBILE ? 0.5 : 1, stream: memorySaver || lite, lite, treeThin: spec.treeThin, treeLine: spec.treeLine, vineyards: spec.vineyards, vineShare: spec.vineShare, rice: spec.rice, sliceMs: transit ? 12 : undefined });
+    let desc: CityDesc;
+    for (;;) {
+      const r = steps.next();
+      if (r.done) { desc = r.value; mark('pack'); break; }
+      mark(r.value);
+      showProgress(r.value, 1);
+      await nextFrame();
+      mark('yield');
+    }
+    desc.meta = data.meta;
+    const { w: W, h: H } = data.meta;
+    const m = 0.5;
+    planes = [
+      new THREE.Plane(new THREE.Vector3(1, 0, 0), W / 2 + m),
+      new THREE.Plane(new THREE.Vector3(-1, 0, 0), W / 2 + m),
+      new THREE.Plane(new THREE.Vector3(0, 0, 1), H / 2 + m),
+      new THREE.Plane(new THREE.Vector3(0, 0, -1), H / 2 + m),
+    ];
+    showProgress('pack', 1);
+    await nextFrame();
+    mark('yield');
+    city = assembleCity(desc, { clippingPlanes: planes, stream: memorySaver || lite });
+    scene.add(city.group);
+    if (MOBILE || lowTier) city.setLODScale((MOBILE ? 0.65 : 1) * (lowTier ? 0.6 : 1));
+    mark('assemble');
+    showProgress('assemble', 1);
+    await nextFrame();
+    mark('yield');
+    // lite: the far-ground textures are baked on demand near the plane, within the budget (phones: under ~1 GB in all)
+    if (lite) city.setLite({ ...(MOBILE ? LITE_PHONE : LITE_DESKTOP), renderer, res: MOBILE ? 256 : 512, sparseVerts: spec.sparseFar ?? 0 });
+    else city.bakeGround(renderer, MOBILE ? 256 : 512, spec.sparseFar ?? 0);
   }
-  const meta = desc.meta = data.meta;
-  const { w: W, h: H } = meta;
-  const m = 0.5;
-  const planes = [
-    new THREE.Plane(new THREE.Vector3(1, 0, 0), W / 2 + m),
-    new THREE.Plane(new THREE.Vector3(-1, 0, 0), W / 2 + m),
-    new THREE.Plane(new THREE.Vector3(0, 0, 1), H / 2 + m),
-    new THREE.Plane(new THREE.Vector3(0, 0, -1), H / 2 + m),
-  ];
   ink.setClipping(planes);
   mapPlanes = planes;
-  showProgress('pack', 1);
-  await nextFrame();
-  mark('yield');
-  const city = assembleCity(desc, { clippingPlanes: planes, stream: memorySaver });
-  scene.add(city.group);
-  if (MOBILE || lowTier) city.setLODScale((MOBILE ? 0.65 : 1) * (lowTier ? 0.6 : 1));
-  mark('assemble');
-  showProgress('assemble', 1);
-  await nextFrame();
-  mark('yield');
-  city.bakeGround(renderer, MOBILE ? 256 : 512, spec.sparseFar ?? 0);
+  const meta = data.meta;
+  const { w: W, h: H } = meta;
   mark('bake');
   const platform = landmarkGround(data, terrain); // raised monument terraces: people walk on top
-  const traffic = createTraffic(city, terrain, { clippingPlanes: planes, buses: spec.buses, platform, ...(MOBILE ? { cars: 2500, people: 5000 } : {}) });
+  const traffic = createTraffic(city, terrain, { clippingPlanes: planes, buses: spec.buses && !lite, platform, ...(lite ? { cars: 0, people: 0 } : MOBILE ? { cars: 2500, people: 5000 } : {}) });
   traffic.setLight(lightTraffic);
   scene.add(traffic.group);
+  // lite (the F-15 flying in): a frame between the extras, so none of them adds to one long pause
+  const breath = async (what: string) => { if (lite) { mark(`extras.${what}`); await nextFrame(); mark('yield'); } };
+  await breath('traffic');
   const clouds = createClouds({ hw: W / 2, hh: H / 2 }, 1080);
   const birds = createBirds(terrain, { hw: W / 2, hh: H / 2 }, planes);
   // paragliders over Vodno, below the Millennium Cross (Skopje only: elsewhere none)
   const vodnoCross = (data.crosses || []).find((c) => /Millennium|Милениум/.test(c.name)) ?? { x: -2736, z: 4451 };
-  const gliders = createParagliders(terrain, vodnoCross, planes, spec.gliders ? (MOBILE ? 5 : 8) : 0);
+  const gliders = createParagliders(terrain, vodnoCross, planes, spec.gliders && !lite ? (MOBILE ? 5 : 8) : 0);
   scene.add(clouds.group, birds.group, gliders.group);
   ink.compMat.uniforms.clouds.value = clouds.uniforms;
   const lamps = createLamps(city.roadList, terrain, { hw: W / 2, hh: H / 2 }, planes);
@@ -590,7 +749,9 @@ async function loadCity(spec: CitySpec): Promise<void> {
   scene.add(precip.mesh);
   ink.skipNormal.push(...lamps.glows, ...traffic.glows, clouds.group, precip.mesh); // soft, see-through: no ink lines
   applyTime(timeNow, wxNow, { clouds, lamps, traffic, precip, gliders });
+  await breath('sky');
   const landmarks = createLandmarks({ data, terrain, clippingPlanes: planes });
+  await breath('landmarks');
   const labels = createLabels({ city: spec, meta, terrain, crosses: data.crosses || [], places: data.places || {}, container: $('labels') });
   try { labels.enabled = localStorage.getItem('skopje.labels') !== '0'; } catch { /* storage unavailable */ }
   setOn(namesBtn, labels.enabled);
@@ -600,6 +761,7 @@ async function loadCity(spec: CitySpec): Promise<void> {
   const game = createGame({ city: spec, terrain, meta, crosses: data.crosses || [], places: data.places || {}, clippingPlanes: planes });
   scene.add(game.group);
   ink.skipNormal.push(game.beam);
+  await breath('labels');
   const abort = new AbortController();
   const flight = createFlight({ scene, camera, terrain, bounds: { hw: W / 2, hh: H / 2 }, signal: abort.signal, banner: { ...spec.banners, code: spec.code } });
   flight.setInvertY(invertPlane);
@@ -609,6 +771,7 @@ async function loadCity(spec: CitySpec): Promise<void> {
   ink.skipNormal.push(...rockets.noInk);
   const eject = createEject({ scene, camera, ground: groundAt });
   ink.skipNormal.push(...eject.noInk);
+  await breath('flight');
   // firefighting: fires, smoke and water are see-through (no ink lines)
   const fire = createFireMode({
     terrain, bounds: { hw: W / 2, hh: H / 2 }, areas: data.areas, buildings: data.buildings, light: MOBILE,
@@ -620,6 +783,7 @@ async function loadCity(spec: CitySpec): Promise<void> {
   fire.setNight(timeNow.night);
   fire.setRain(wxNow.rain);
   const drive = createDrive({ scene, camera, terrain, bounds: { hw: W / 2, hh: H / 2 }, roads: city.roadList, signal: abort.signal });
+  await breath('fire');
   // walking: the plane waits on the main square
   const sq = data.places?.square ?? data.meta.square;
   const planeSpot = { x: sq[0] + 40, z: sq[1] + 22, yaw: Math.PI / 2 };
@@ -630,7 +794,7 @@ async function loadCity(spec: CitySpec): Promise<void> {
     hooks: { nearestBus: traffic.nearestBus, startOro: traffic.startOro, stopOro: traffic.stopOro, scatter: traffic.scatter, startle: birds.startle },
   });
   walk.setInvertY(invertY);
-  world = { spec, abort, terrain, meta, city, traffic, clouds, birds, gliders, lamps, precip, landmarks, labels, game, fire, rockets, eject, flight, drive, walk, planeSpot };
+  world = { spec, lite, data, abort, terrain, meta, city, traffic, clouds, birds, gliders, lamps, precip, landmarks, labels, game, fire, rockets, eject, flight, drive, walk, planeSpot };
   mark('extras'); // traffic, lamps, landmarks, labels, games, vehicles
   console.log('city ready in', Math.round(performance.now() - t0), 'ms', city.stats, traffic.counts);
 
@@ -733,8 +897,22 @@ function disposeTree(root: THREE.Object3D): void {
 function unloadWorld(): void {
   const w = world;
   if (!w) return;
+  unloading = true;
+  try { unloadParts(w); } finally { unloading = false; }
+}
+function unloadParts(w: World): void {
   // the F-15 flying into the next map: its plane and the country's ground stay and fly on (transit) until it is built
   const keep = transit?.flight === w.flight ? new Set<THREE.Object3D>([w.flight.plane, transit.ground.mesh]) : null;
+  // F-15 streaming: the neighbour maps stay (and a lite map becomes one of them); any other unload drops them
+  if (keep) {
+    for (const L of layers.values()) keep.add(L.city.group);
+    if (w.lite && !layers.has(w.spec.id)) {
+      keep.add(w.city.group);
+      w.city.skirt.visible = false;
+      w.city.setLite({ ...(MOBILE ? LITE_PHONE : LITE_DESKTOP), budget: LAYERS.budget, work: LAYERS.work, renderer, res: MOBILE ? 256 : 512, sparseVerts: w.spec.sparseFar ?? 0 });
+      layers.set(w.spec.id, { id: w.spec.id, spec: w.spec, data: w.data, terrain: w.terrain, meta: w.meta, city: w.city, cam: layerCamFor() });
+    }
+  } else clearLayers();
   if (cground && cgroundFor === w && !keep) { cground.setVisible(false); ink.setClipping(mapPlanes); }
   cground = null; cgroundFor = null; // its mesh goes with the scene below
   resumeWalk = false;
@@ -746,7 +924,7 @@ function unloadWorld(): void {
   world = null; // the frame loop draws nothing from here on (but the transit)
   if (!keep) w.abort.abort(); // the transit keeps the flight's keys until it ends
   w.labels.dispose();
-  w.city.dispose();
+  if (!layers.has(w.spec.id)) w.city.dispose();
   for (const o of [...scene.children]) if (!SCENE_BASE.has(o) && !keep?.has(o)) { scene.remove(o); disposeTree(o); }
   ink.skipNormal.length = 0;
   if (keep) ink.skipNormal.push(...w.flight.flames);
@@ -1394,8 +1572,9 @@ function ejectFrame(dt: number, w: World): void {
     p.x = THREE.MathUtils.clamp(p.x, -m.w / 2 + 40, m.w / 2 - 40);
     p.z = THREE.MathUtils.clamp(p.z, -m.h / 2 + 40, m.h / 2 - 40);
     p.y = w.terrain.at(p.x, p.z);
+    if (w.lite) walkAfterFull = p; // a lite map (F-15 streaming) is rebuilt in full first (stopFlight)
     stopFlight();
-    startWalk(p);
+    if (!w.lite) startWalk(p);
   }
 }
 // the F-15's rockets: fired while the trigger is held, blasts heard by distance
@@ -1478,6 +1657,7 @@ function stopFlight(): void {
   document.body.classList.remove('ejected');
   flight.setJet(false);
   showCountryGround(false);
+  if (!hopping) clearLayers(); // the neighbour maps go with the F-15
   hopAhead = null;
   hopSeen = new Set();
   $('fly-next').hidden = true;
@@ -1495,7 +1675,33 @@ function stopFlight(): void {
   flyHud.hidden = true;
   game.group.visible = false;
   camDirty = true;
+  // a lite map (built for the F-15 flying in): the F-15 has stopped, so the map is built again in full, as a normal
+  // load would build it; the camera (and a walk to begin) carried over
+  if (world.lite && !hopping && !unloading) {
+    const at = walkAfterFull ?? (resumeWalk ? controls.target.clone() : null);
+    walkAfterFull = null; resumeWalk = false;
+    void reloadFull(at);
+    return;
+  }
   if (resumeWalk) { resumeWalk = false; startWalk(controls.target.clone()); }
+}
+/** where to start walking once a lite map is rebuilt in full (the pilot landed under the parachute) */
+let walkAfterFull: THREE.Vector3 | null = null;
+/** taking the map apart (unloadWorld): stopping the flight there must not rebuild it */
+let unloading = false;
+/** builds the current map again in full (a lite map once the F-15 stops), the camera kept, then walks from `walkAt` */
+async function reloadFull(walkAt: THREE.Vector3 | null): Promise<void> {
+  const w = world;
+  if (!w || loading) return;
+  const cam = camera.position.clone(), tg = controls.target.clone();
+  unloadWorld();
+  try { await loadCity(city); } catch (e) { loadFailed(e); return; }
+  if (!world) return;
+  camera.position.copy(cam);
+  controls.target.copy(tg);
+  controls.update();
+  camDirty = true;
+  if (walkAt) startWalk(walkAt);
 }
 // ---------------- drive a ЈСП double-decker (shares the flight HUD: speed, exit, arrows)
 function startDrive(at?: THREE.Vector3, yaw?: number): boolean {
@@ -2055,6 +2261,7 @@ renderer.setAnimationLoop(() => {
     controls.target.copy(flight.pos); // drives shadows, LOD and traffic sizing
     updateCameraRange();
     city.updateLOD(camera);
+    if (layers.size) updateLayers(camera);
     // the F-15 covers 150 m in a fifth of a second: a wider shadow box, fitted less often
     if (flight.pos.distanceTo(lastShadowAt) > (flight.jet ? 700 : 150)) { fitShadow(flight.jet ? 2400 : 1100); lastShadowAt.copy(flight.pos); }
     ink.reset();
@@ -2166,6 +2373,6 @@ renderer.setAnimationLoop(() => {
   ink.render(scene, camera, live);
 });
 
-window.__dbg = { scene, renderer, sun, camera, controls, ink, SHARED, sound, setView, fitShadow, updateCameraRange, switchCity, get cityId() { return city.id; }, get world() { return world; }, get city() { return world?.city; }, get flight() { return world?.flight; }, get country() { return country; }, get loadTimes() { return loadTimes; }, get loadMax() { return loadMax; }, get loadUnload() { return loadUnload; }, get radar() { return radar; }, get cground() { return cground; } };
+window.__dbg = { scene, renderer, sun, camera, controls, ink, SHARED, sound, setView, fitShadow, updateCameraRange, switchCity, get cityId() { return city.id; }, get world() { return world; }, get city() { return world?.city; }, get flight() { return world?.flight; }, get country() { return country; }, get loadTimes() { return loadTimes; }, get loadMax() { return loadMax; }, get loadUnload() { return loadUnload; }, get radar() { return radar; }, get cground() { return cground; }, prefetch };
 
 loadCity(city).catch(loadFailed);

@@ -223,31 +223,37 @@ export function createFireMode({ terrain, bounds, areas, buildings, bus, light =
   const group = new THREE.Group();
   group.visible = false;
 
-  // ---- places: forest cells well inside a wood, roofs of ordinary taller buildings
-  const cover = landCover(areas, bounds);
-  const { cls, nx, nz } = cover;
+  // ---- places: forest cells well inside a wood, roofs of ordinary taller buildings; found the first time the mode
+  // needs them (not at every load: Скопска Црна Гора's scan took ~90 ms)
   const EDGE = 750; // keep fires where the plane can pass over them (it turns back near the edge)
   const inside = (x: number, z: number) => Math.abs(x) < hw - EDGE && Math.abs(z) < hh - EDGE;
-  const woods: number[] = [];
-  for (let j = 2; j < nz - 2; j++)
-    for (let i = 2; i < nx - 2; i++) {
-      const k = j * nx + i;
-      if (cls[k] === WOOD && cls[k - 2] === WOOD && cls[k + 2] === WOOD && cls[k - 2 * nx] === WOOD && cls[k + 2 * nx] === WOOD
-        && inside(-hw + (i + 0.5) * CELL, -hh + (j + 0.5) * CELL)) woods.push(k);
+  let placesMemo: { cls: Uint8Array; nx: number; nz: number; woodCells: Uint32Array; roofList: Float32Array } | null = null;
+  const places = () => (placesMemo ??= findPlaces());
+  function findPlaces() {
+    const cover = landCover(areas, bounds);
+    const { cls, nx, nz } = cover;
+    const woods: number[] = [];
+    for (let j = 2; j < nz - 2; j++)
+      for (let i = 2; i < nx - 2; i++) {
+        const k = j * nx + i;
+        if (cls[k] === WOOD && cls[k - 2] === WOOD && cls[k + 2] === WOOD && cls[k - 2 * nx] === WOOD && cls[k + 2 * nx] === WOOD
+          && inside(-hw + (i + 0.5) * CELL, -hh + (j + 0.5) * CELL)) woods.push(k);
+      }
+    const woodCells = Uint32Array.from(woods);
+    const roofs: number[] = []; // x, z, top, radius
+    for (const b of buildings) {
+      if (b.h < 9 || b.h > 70 || b.w || b.old || b.t === 'fortress') continue; // not houses of worship, the bazaar or Kale
+      const ring = toPts(b.r[0]), area = Math.abs(ringArea(ring));
+      if (area < 220) continue;
+      let x = 0, z = 0, g = 0;
+      for (const [px, pz] of ring) { x += px; z += pz; g += terrain.at(px, pz); }
+      x /= ring.length; z /= ring.length; g /= ring.length;
+      if (inside(x, z)) roofs.push(x, z, g + b.h, THREE.MathUtils.clamp(Math.sqrt(area / Math.PI) * 0.8, 6, 16));
     }
-  const woodCells = Uint32Array.from(woods);
-  const roofs: number[] = []; // x, z, top, radius
-  for (const b of buildings) {
-    if (b.h < 9 || b.h > 70 || b.w || b.old || b.t === 'fortress') continue; // not houses of worship, the bazaar or Kale
-    const ring = toPts(b.r[0]), area = Math.abs(ringArea(ring));
-    if (area < 220) continue;
-    let x = 0, z = 0, g = 0;
-    for (const [px, pz] of ring) { x += px; z += pz; g += terrain.at(px, pz); }
-    x /= ring.length; z /= ring.length; g /= ring.length;
-    if (inside(x, z)) roofs.push(x, z, g + b.h, THREE.MathUtils.clamp(Math.sqrt(area / Math.PI) * 0.8, 6, 16));
+    return { cls, nx, nz, woodCells, roofList: Float32Array.from(roofs) };
   }
-  const roofList = Float32Array.from(roofs);
   const isWater = (x: number, z: number): boolean => {
+    const { cls, nx, nz } = places();
     const i = Math.floor((x + hw) / CELL), j = Math.floor((z + hh) / CELL);
     if (i < 1 || j < 1 || i >= nx - 1 || j >= nz - 1) return false;
     const k = j * nx + i; // the cell or a neighbour: narrow rivers still count
@@ -350,6 +356,7 @@ export function createFireMode({ terrain, bounds, areas, buildings, bus, light =
       const b = bus.hold(ok);
       if (b) { x = b.x; z = b.z; id = b.id; tall = b.double ? 5.4 : 4; found = true; }
     } else {
+      const { nx, woodCells, roofList } = places();
       for (let k = 0; k < 400 && !found; k++) {
         if (kind === 'forest') {
           if (!woodCells.length) break;
