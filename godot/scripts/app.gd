@@ -587,6 +587,7 @@ var _wait := 0.0; var _times: Array = []
 func _shoot(dt: float) -> void:
 	if not args.has("shot"): return
 	if not map.settled() and _wait == 0.0 and not hop.on and mode != "country": return
+	if _wait == 0.0: print("settled after %.2f s" % (Time.get_ticks_msec() / 1000.0))
 	_wait += dt
 	if _wait > 1.0: _times.append(dt)
 	if _wait > float(args.get("after", "2")) + 0.001 * _shots:

@@ -12,6 +12,7 @@ func _init() -> void:
 		var t := Time.get_ticks_msec()
 		if id == "shared": shared()
 		elif id == "country": country()
+		elif id.begins_with("tex:"): pictures(id.trim_prefix("tex:"))
 		else: city(id)
 		print("%s: packed in %.1f s" % [id, (Time.get_ticks_msec() - t) / 1000.0])
 	quit()
@@ -58,6 +59,19 @@ func grid(g: Dictionary) -> Dictionary:
 
 func rings(g: Dictionary) -> Dictionary:
 	return {"s": bytes(g.s).to_int32_array(), "p": bytes(g.p).to_vector2_array(), "grid": grid(g.grid)}
+
+## a map's ground pictures as the graphics card reads them (BC1 with its smaller copies), for tools/pack.ts
+func pictures(id: String) -> void:
+	var x := read(id); var at := []; var n := 0
+	var f := FileAccess.open("res://bake/%s/tex.bin" % id, FileAccess.WRITE)
+	for c in x.chunks:
+		var img := Image.create_from_data(int(c.tex.res), int(c.tex.res), false, Image.FORMAT_RGB8, bytes(c.tex.d))
+		img.generate_mipmaps(); img.compress(Image.COMPRESS_S3TC, Image.COMPRESS_SOURCE_SRGB)
+		if img.get_format() != Image.FORMAT_DXT1: push_error("not BC1"); return
+		var b := img.get_data()
+		f.store_buffer(b); at.append([n, b.size()]); n += b.size()
+	f.close()
+	FileAccess.open("res://bake/%s/tex.json" % id, FileAccess.WRITE).store_string(JSON.stringify(at))
 
 func shared() -> void:
 	var x := read("shared")
