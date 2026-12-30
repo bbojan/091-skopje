@@ -1,0 +1,9 @@
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Maps/
+Build/
+*.xcworkspace
+*.xcodeproj
+.vscode/

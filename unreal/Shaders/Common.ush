@@ -1,0 +1,62 @@
+#pragma once
+// Shared by every surface: time, weather and season (the parameter collection MPC_Look, filled by SkLook.cpp in this
+// order), three.js's hemisphere light, noise. All positions are the web map's: metres, x east, y up, z south.
+#define SKV(i) MaterialCollection0.Vectors[i]
+#define g_sky SKV(0).xyz
+#define g_night SKV(0).w
+#define g_gnd SKV(1).xyz
+#define g_wet SKV(1).w
+#define g_sun_dir SKV(2).xyz
+#define g_snow SKV(2).w
+#define g_puddle SKV(3).xyz
+#define g_snow_line SKV(3).w
+#define g_autumn SKV(4).x
+#define g_winter SKV(4).y
+#define g_spring SKV(4).z
+#define g_burn_on SKV(4).w
+#define g_time SKV(5).x
+#define g_near SKV(5).y
+#define g_sat SKV(5).z
+#define g_haze_amt SKV(5).w
+#define g_burn(i) SKV(6 + (i))
+#define g_paper SKV(12).xyz
+#define g_ink_on SKV(12).w
+#define g_haze SKV(13).xyz
+#define g_ao_on SKV(13).w
+#define g_ink SKV(14).xyz
+#define g_cloud_shade SKV(14).w
+#define g_grade SKV(15).xyz
+#define g_px SKV(15).w
+#define g_haze_range SKV(16).xy
+#define g_sunlight SKV(17).xyz
+#define g_eye SKV(18).xyz
+#define g_heat SKV(19)
+#define g_heat_ab SKV(56)
+#define g_heat_r SKV(57).x
+#define g_cloud(i) SKV(20 + (i))
+
+/** an Unreal position (cm, z up) or direction as the web map's */
+float3 skPos(float3 p) { return p.xzy * 0.01; }
+float3 skDir(float3 n) { return n.xzy; }
+float3 lin(float3 c) { return lerp(c / 12.92, pow(max((c + 0.055) / 1.055, 0.0), 2.4), step(0.04045, c)); }
+/** light from the sky above and the ground below (three.js HemisphereLight) */
+float3 hemi(float ny) { return lerp(g_gnd, g_sky, 0.5 * ny + 0.5); }
+float wxHash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+float wxNoise(float2 p) {
+	float2 i = floor(p), f = frac(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return lerp(lerp(wxHash(i), wxHash(i + float2(1.0, 0.0)), f.x), lerp(wxHash(i + float2(0.0, 1.0)), wxHash(i + float2(1.0, 1.0)), f.x), f.y);
+}
+float burnOne(float4 b, float2 p, float edge) { return b.w * (1.0 - smoothstep(b.z * edge, max(b.z, 0.001), distance(p, b.xy))); }
+/** how strongly a point is burnt by the fires, 0…1 */
+float burnAt(float2 p, float edge) {
+	float r = 0.0;
+	for (int i = 0; i < 6; i++) r = max(r, burnOne(g_burn(i), p, edge));
+	return r;
+}
+/** the camera's axes as the web map's */
+#define g_right skDir(ResolvedView.ViewRight)
+#define g_up skDir(ResolvedView.ViewUp)
+/** the light on a see-through surface, which Unreal does not light by itself here */
+float3 litBy(float3 n) { return hemi(n.y) + g_sunlight * max(dot(n, g_sun_dir), 0.0); }
+float softDisc(float2 uv) { float r = length(uv - 0.5) * 2.0; return r < 0.35 ? lerp(1.0, 0.45, r / 0.35) : lerp(0.45, 0.0, saturate((r - 0.35) / 0.65)); }

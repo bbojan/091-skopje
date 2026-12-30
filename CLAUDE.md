@@ -6,6 +6,17 @@ terrain. Static site, deployed to GitHub Pages: https://bbojan.github.io/091-sko
 
 History, decisions, numbers and backlog: see [docs/NOTES.md](docs/NOTES.md).
 
+## Godot port
+
+`godot/` holds the same map as a Godot 4.8 project, built from this code by `godot/tools/build-maps.sh`: see
+[godot/README.md](godot/README.md). Its binary files are in Git LFS; the web map does not use the folder.
+
+## Unreal port
+
+`unreal/` holds it once more as an Unreal Engine 5.9 project (C++), from the same baked data: see
+[unreal/README.md](unreal/README.md). Binary files in Git LFS, the built maps (`unreal/Maps`) not in git;
+`unreal/Tools/package.sh` makes a standalone Mac app (`unreal/Build/091.app`).
+
 ## Commands
 
 ```bash
