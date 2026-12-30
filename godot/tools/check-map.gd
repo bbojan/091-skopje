@@ -8,6 +8,7 @@ var bad := 0
 func _init() -> void:
 	for id in OS.get_cmdline_user_args():
 		worst = {}; bad = 0
+		if not MapFile.has(id): print(id, ": no packed map"); quit(1); return
 		raw = FileAccess.open("res://bake/%s/raw.bin" % id, FileAccess.READ)
 		var x: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://bake/%s/index.json" % id))
 		var m := MapFile.new(id)

@@ -8,7 +8,7 @@ The maps are not rebuilt by hand: the web map's own code (`src/`) runs in Node a
 Needs Godot 4.8, Node ≥ 22.18, `npm install` in the repository and Git LFS (`git lfs install`; the binary files of this folder).
 
 ```bash
-godot/tools/build-maps.sh skopje batinci matka   # or: all (43 maps, about a quarter of a minute each)
+godot/tools/build-maps.sh skopje batinci matka   # or: all (43 maps, about 20 minutes, 1.6 GB)
 godot --headless --path godot --import           # once, after cloning
 godot --path godot
 ```
@@ -26,7 +26,7 @@ followed by `godot --headless --path godot --script res://tools/import.gd -- sha
 | `tools/import.gd` | the ground pictures as BC1 (`tex:<id>`), the shared models, the Macedonia relief |
 | `tools/pack.ts` | packs a map into one file, `maps/<id>.map`: rounded to 1/256 m, stored as differences, Zstandard; by 1 km chunk `lo` (far) and `hi` (ground in detail, parked cars), and the base |
 | `tools/check-map.gd` | compares a packed map with its baked data, array by array (needs `bake/<id>/`) |
-| `scripts/map_file.gd` | reads a packed map on background threads; maps in the older form (`maps/<id>/*.res`) still load |
+| `scripts/map_file.gd` | reads a packed map on background threads |
 | `tools/check.gd` | compiles every script (a type check) |
 | `scripts/app.gd` | the shell: maps, modes, input, settings, automatic quality |
 | `scripts/city_map.gd` | one map: chunks loaded in the background round the camera |

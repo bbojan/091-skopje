@@ -2,7 +2,7 @@
 // its geometry as raw arrays, so the port has the same buildings, roads, trees and monuments as the site.
 //   node godot/tools/bake.ts skopje kavadarci …   → godot/bake/<id>/{index.json,raw.bin}   (all: every map)
 //   node godot/tools/bake.ts --shared             → godot/bake/shared/… + godot/data/app.json (models, texts, zones)
-// Then `godot --headless --path godot --script res://tools/import.gd -- <id>` packs it into godot/maps/<id>/.
+// Then `import.gd -- tex:<id>` and `node godot/tools/pack.ts <id>` make godot/maps/<id>.map of it (build-maps.sh does all three).
 import './dom-stub.ts';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

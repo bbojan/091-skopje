@@ -35,28 +35,20 @@ func _init(city: String, lite_ := false) -> void:
 	id = city; lite = lite_
 	name = "Map_" + city
 
-static func has(city: String) -> bool: return MapFile.has(city) or ResourceLoader.exists("res://maps/%s/base.res" % city)
+static func has(city: String) -> bool: return MapFile.has(city)
 
-# a packed map (maps/<id>.map), or one still in the older form (maps/<id>/*.res)
 var _file: MapFile
-func _old(what: String) -> String: return "res://maps/%s/%s.res" % [id, what]
-func _ask(what: String, c := {}) -> void:
-	if _file: _file.ask(what, c, not lite)
-	else: ResourceLoader.load_threaded_request(_old(what), "", false, ResourceLoader.CACHE_MODE_IGNORE)
-func _there(what: String) -> bool:
-	return _file.ready(what) if _file else ResourceLoader.load_threaded_get_status(_old(what)) == ResourceLoader.THREAD_LOAD_LOADED
-func _take(what: String) -> Dictionary: return _file.take(what) if _file else (ResourceLoader.load_threaded_get(_old(what)) as Baked).d
 
 func _ready() -> void:
-	if MapFile.has(id): _file = MapFile.new(id)
-	_ask("base")
+	_file = MapFile.new(id)
+	_file.ask("base", {}, not lite)
 
 func progress() -> float:
 	if not loaded: return 0.05
 	return 0.1 + 0.9 * _n_lo / maxf(1, chunks.size())
 
 func _setup() -> void:
-	base = _take("base")
+	base = _file.take("base")
 	terr = Terr.new(base.terrain)
 	hw = base.meta.w / 2.0; hh = base.meta.h / 2.0
 	var b := Vector4(-hw, -hh, hw, hh)
@@ -97,27 +89,27 @@ func _cam() -> Vector3:
 
 func _process(dt: float) -> void:
 	if not loaded:
-		if _there("base"): _setup()
+		if _file.ready("base"): _setup()
 		return
 	var cam := _cam()
 	if not complete:
 		if _waiting.is_empty() and _todo.size(): _todo.sort_custom(func(a, b): return _dist(a, cam) > _dist(b, cam))
 		while _waiting.size() < (6 if lite else 16) and _todo.size():
 			var o: Dictionary = _todo.pop_back()
-			_ask("lo_%d" % o.k, o.at)
+			_file.ask("lo_%d" % o.k, o.at, not lite)
 			_waiting[o.k] = o
 		var t0 := Time.get_ticks_usec()
 		for k in _waiting.keys():
-			if not _there("lo_%d" % k): continue
-			_add_lo(_waiting[k], _take("lo_%d" % k))
+			if not _file.ready("lo_%d" % k): continue
+			_add_lo(_waiting[k], _file.take("lo_%d" % k))
 			_waiting.erase(k)
 			_n_lo += 1
 			if Time.get_ticks_usec() - t0 > (2000 if lite else 12000): break
 		if _n_lo == chunks.size(): complete = true
 	_lod_t -= dt
 	for k in _hi_waiting.keys():
-		if not _there("hi_%d" % k): continue
-		_add_hi(_hi_waiting[k], _take("hi_%d" % k))
+		if not _file.ready("hi_%d" % k): continue
+		_add_hi(_hi_waiting[k], _file.take("hi_%d" % k))
 		_hi_waiting.erase(k)
 		break
 	if _lod_t <= 0.0:
@@ -174,14 +166,11 @@ func lod(cam: Vector3) -> void:
 	want.sort_custom(func(a, b): return a[0] < b[0])
 	for w in want:
 		if _hi_waiting.size() >= 6: break
-		_ask("hi_%d" % w[1].k, w[1].at)
+		_file.ask("hi_%d" % w[1].k, w[1].at, not lite)
 		_hi_waiting[w[1].k] = w[1]
 
 ## nothing left to load for this view
 func settled() -> bool: return complete and _hi_waiting.is_empty()
 
 func _exit_tree() -> void:
-	# finish what is being loaded, or the loader keeps it
-	for k in _waiting: _take("lo_%d" % k)
-	for k in _hi_waiting: _take("hi_%d" % k)
-	if not loaded: _take("base")
+	_file.finish()

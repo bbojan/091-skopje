@@ -76,7 +76,7 @@ static func _corners(b: PackedByteArray, n: int) -> PackedVector3Array:
 static func mesh(m: Variant, b: PackedByteArray) -> ArrayMesh:
 	if m == null: return null
 	var n := int(m.v); var ni := int(m.i)
-	var v := _corners(_cut(b, m.p), n).to_byte_array()
+	var v := (_places(_cut(b, m.p32), n) if m.has("p32") else _corners(_cut(b, m.p), n)).to_byte_array()
 	v.append_array(_cut(b, m.n))
 	var d := _cut(b, m.x).to_int32_array(); var ix: PackedByteArray; var a := 0
 	if n <= 65536: # two 16-bit numbers at a time
@@ -116,6 +116,9 @@ static func _inst(t: Dictionary, b: PackedByteArray) -> Dictionary:
 			"+":
 				var v := _cut(b, c[1]); var a := 0
 				for i in n: var e := v[i] | v[n + i] << 8 | v[n * 2 + i] << 16; a += (e >> 1) ^ -(e & 1); o[j] = a * Q; j += 16
+			"*":
+				var v := _cut(b, c[1]).to_int32_array(); var a := 0
+				for e in v: a += e; o[j] = a * Q; j += 16
 			".":
 				var v := _cut(b, c[1]).to_int32_array()
 				for e in v: o[j] = e * QI; j += 16

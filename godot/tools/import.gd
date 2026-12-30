@@ -1,9 +1,7 @@
 extends SceneTree
-## Packs what tools/bake.ts wrote (bake/<id>/) into Godot resources (maps/<id>/), which load fast and in the background:
-##   base.res     the terrain heights, traffic, landmarks, places, what blocks walking …
-##   lo_<k>.res   a 1 km chunk from afar: its ground as a texture, buildings, trees
-##   hi_<k>.res   the chunk's detailed ground and parked cars, loaded near the camera
-## godot --headless --path godot --script res://tools/import.gd -- shared skopje …
+## Turns what tools/bake.ts wrote into what Godot reads: `shared` (vehicles, trees …) and `country` (the Macedonia relief) into
+## data/, `tex:<id>` a map's ground pictures for tools/pack.ts, which packs the maps themselves.
+## godot --headless --path godot --script res://tools/import.gd -- shared country tex:skopje …
 
 var raw: FileAccess
 
@@ -13,7 +11,7 @@ func _init() -> void:
 		if id == "shared": shared()
 		elif id == "country": country()
 		elif id.begins_with("tex:"): pictures(id.trim_prefix("tex:"))
-		else: city(id)
+		else: push_error("unknown: " + id)
 		print("%s: packed in %.1f s" % [id, (Time.get_ticks_msec() - t) / 1000.0])
 	quit()
 
@@ -54,12 +52,6 @@ func save(d: Dictionary, path: String) -> void:
 	var e := ResourceSaver.save(r, path, ResourceSaver.FLAG_COMPRESS)
 	if e != OK: push_error("%s: %s" % [path, error_string(e)])
 
-func grid(g: Dictionary) -> Dictionary:
-	return {"s": bytes(g.s).to_int32_array(), "i": bytes(g.i).to_int32_array()}
-
-func rings(g: Dictionary) -> Dictionary:
-	return {"s": bytes(g.s).to_int32_array(), "p": bytes(g.p).to_vector2_array(), "grid": grid(g.grid)}
-
 ## a map's ground pictures as the graphics card reads them (BC1 with its smaller copies), for tools/pack.ts
 func pictures(id: String) -> void:
 	var x := read(id); var at := []; var n := 0
@@ -79,51 +71,6 @@ func shared() -> void:
 	var geos := {}
 	for k in x.geos: geos[k] = mesh(x.geos[k])
 	save({"geos": geos, "models": x.models, "clouds": x.clouds}, "res://data/shared.res")
-
-func city(id: String) -> void:
-	var x := read(id)
-	var dir := "res://maps/" + id
-	DirAccess.make_dir_recursive_absolute(dir)
-	var list := []
-	for c in x.chunks:
-		var k := int(c.k)
-		var lo := {"lo": mesh(c.lo), "build": mesh(c.get("build"))}
-		var res := int(c.tex.res)
-		var img := Image.create_from_data(res, res, false, Image.FORMAT_RGB8, bytes(c.tex.d))
-		img.generate_mipmaps()
-		img.compress(Image.COMPRESS_S3TC if OS.get_environment("S3TC") else Image.COMPRESS_BPTC, Image.COMPRESS_SOURCE_SRGB)
-		lo.tex = ImageTexture.create_from_image(img)
-		for kind in ["trees", "forest", "cyp"]:
-			if c.has(kind): lo[kind] = {"n": int(c[kind].n), "far": int(c[kind].far), "b": bytes(c[kind].b).to_float32_array()}
-		var hi := {"hi": mesh(c.hi), "gr": mesh(c.get("gr"))}
-		if c.has("cars"): hi.cars = {"n": int(c.cars.n), "b": bytes(c.cars.b).to_float32_array()}
-		save(lo, "%s/lo_%d.res" % [dir, k])
-		save(hi, "%s/hi_%d.res" % [dir, k])
-		list.append({"k": k, "rect": c.rect, "y": c.y})
-	var base := {"skirt": mesh(x.skirt), "solid": mesh(x.landmarks.solid), "glass": mesh(x.landmarks.glass), "tex": []}
-	for t in x.landmarks.tex: base.tex.append({"key": t.key, "two": t.two, "m": mesh(t.m)})
-	var tr: Dictionary = x.terrain
-	tr.d = bytes(tr.d)
-	var W := 2048
-	var pd := bytes(x.path.d)
-	var ph := maxi(1, ceili(float(x.path.n) / W))
-	pd.resize(W * ph * 16)
-	base.path = ImageTexture.create_from_image(Image.create_from_data(W, ph, false, Image.FORMAT_RGBAF, pd))
-	base.traffic = {}
-	for k in x.traffic: base.traffic[k] = {"n": int(x.traffic[k].n), "b": bytes(x.traffic[k].b).to_float32_array()}
-	base.lamps = bytes(x.lamps.d).to_vector3_array()
-	var w: Dictionary = x.walk
-	base.walk = {"cell": w.cell, "gx": int(w.gx), "gz": int(w.gz), "walls": rings(w.walls),
-		"segs": {"d": bytes(w.segs.d).to_float32_array(), "grid": grid(w.segs.grid)},
-		"areas": rings(w.areas), "patches": []}
-	base.walk.areas.lift = bytes(w.areas.lift).to_float32_array()
-	for p in w.patches: base.walk.patches.append({"xy": bytes(p.xy).to_vector2_array(), "h": bytes(p.h).to_float32_array()})
-	var f: Dictionary = x.fire
-	base.fire = {"cell": f.cell, "nx": int(f.nx), "nz": int(f.nz), "cls": bytes(f.cls), "woods": bytes(f.woods).to_int32_array(), "roofs": bytes(f.roofs).to_float32_array()}
-	for k in ["id", "name", "code", "meta", "vine", "vineShare", "rice", "stats", "gondola", "labels", "views", "route", "spots", "cross", "planeSpot"]: base[k] = x[k]
-	base.terrain = tr
-	base.chunks = list
-	save(base, dir + "/base.res")
 
 ## the whole country at 100 m (public/country.png): the relief of the Macedonia view with its colours, the zone under
 ## every point, the radar's picture, the height and cover grids for the F-15's ground

@@ -54,6 +54,7 @@ for (const id of process.argv.slice(2)) {
     }
     return o;
   };
+  const fits = (v: Int32Array) => v.every((e) => Math.abs(e) < 2 ** 23);
   const mesh = (m: MeshRef | null | undefined, b: Block) => {
     if (!m || !m.v) return null;
     const p = floats(m.p), n = floats(m.n), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
@@ -72,8 +73,9 @@ for (const id of process.argv.slice(2)) {
     for (const [r, size] of at) { const from = bytes(r); for (let i = 0; i < m.v; i++) from.copy(a, i * w + off, i * size, (i + 1) * size); off += size; }
     const ix = new Int32Array(copy(m.x)), dx = new Int32Array(ix.length + ix.length % 2); // (read in pairs)
     for (let i = 0, last = 0; i < ix.length; i++) { dx[i] = ix[i] - last; last = ix[i]; }
+    const place = columns(p, 3, Q); // (a step of over 32 km, along the edge of the largest maps, needs whole numbers)
     return { v: m.v, i: ix.length, box: [...lo, ...hi.map((v, k) => v - lo[k])], has: (m.c ? 1 : 0) | (m.u ? 2 : 0) | (m.f ? 4 : 0),
-      p: b.put(planes(columns(p, 3, Q), m.v)), n: b.put(o), a: b.put(a), x: b.put(dx) };
+      ...(fits(place) ? { p: b.put(planes(place, m.v)) } : { p32: b.put(place) }), n: b.put(o), a: b.put(a), x: b.put(dx) };
   };
   /** 16 columns: a constant, the same as (or the opposite of) an earlier one, or its own numbers */
   const inst = (t: Inst, b: Block) => {
@@ -85,7 +87,8 @@ for (const id of process.argv.slice(2)) {
       const twin = place ? -1 : own.findIndex((o) => o.length && o.every((v, i) => v === c[i])), anti = place ? -1 : own.findIndex((o) => o.length && o.every((v, i) => v === -c[i] || (!v && !c[i])));
       if (twin >= 0 || anti >= 0) { cols.push(['@', twin >= 0 ? twin : anti, twin >= 0 ? 1 : -1]); own.push([]); continue; }
       own.push(place ? [] : c);
-      cols.push(place ? ['+', b.put(planes(Int32Array.from(c, (v, i) => (i ? v - c[i - 1] : v)), t.n))] : ['.', b.put(Int32Array.from(c))]);
+      const d = Int32Array.from(c, (v, i) => (place && i ? v - c[i - 1] : v));
+      cols.push(!place ? ['.', b.put(d)] : fits(d) ? ['+', b.put(planes(d, t.n))] : ['*', b.put(d)]);
     }
     return { n: t.n, far: t.far, cols };
   };
